@@ -1817,6 +1817,66 @@ canvas.pad,.viewbox canvas,.viewbox .odai{max-width:100%;height:auto!important;a
 .plate2 .pm{white-space:nowrap!important}
 /* 右の札の説明：QRの幅の列にそろえて左ぞろえ（受付と役の確認で同じ位置） */
 .entrypass .epnote{align-self:center;width:min(26cqh,100%);margin-bottom:.6cqh;font-size:.88em;line-height:1.8}
+
+/* ===== テレビで読める文字の大きさ =====
+   ソファから見るテレビを前提に、意味のある文字は1080pの画面で約20px（1.85cqh）、
+   時刻などの補足でも約17px（1.6cqh）を下回らないようにする */
+.lfoot{font-size:1.75cqh}
+.lroles{font-size:max(.88em,1.95cqh)}
+.lroles b{font-size:max(1.1em,2.2cqh)}
+.lroles span{font-size:max(.78em,1.6cqh);line-height:1.55}
+.startspot .note{font-size:max(.85em,1.85cqh)}
+.tv.line .ntag .no{font-size:max(1.1em,1.7cqh)}
+.tv.line .ntag .st{font-size:max(.8em,1.6cqh)}
+.caption .ck{font-size:max(.82em,1.6cqh)}
+.tv.line .queue .chip{font-size:max(.85em,1.6cqh)}
+.tv.line .memo .loglist{font-size:max(.82em,1.6cqh)}
+.tv.line .memo .loglist .t{font-size:.9em}
+.cv .cst{font-size:max(1.05em,1.9cqh)}
+.entrypass{font-size:1.85cqh}
+.entrypass .epcode span,.entrypass .epnote{font-size:max(.85em,1.6cqh)}
+.janswer{font-size:1.9cqh}
+.janswer .jak,.janswer .jrow span{font-size:max(.9em,1.6cqh)}
+.hang figcaption b{font-size:max(1.05em,2cqh)}
+.hang figcaption span{font-size:max(.72em,1.6cqh)}
+.opts4 .ok,.opts4 .onote{font-size:max(.85em,1.6cqh)}
+.opts4 .o small{font-size:max(.55em,1.4cqh)}
+.votewall .vrule{font-size:max(.9em,1.8cqh)}
+.plate2 .pn{font-size:.5em}
+.plate2 .pw{font-size:.82em;line-height:1.4}
+.plate2 .pm{font-size:.42em;line-height:1.6;margin-top:.15em}
+.sheet{font-size:.88em}
+.sheet .crow .cl{font-size:.85em}
+.sheet .crow .cj{font-size:.92em}
+.sheet .cvotes{font-size:1.02em}
+.sheet .cres span{font-size:.92em}
+
+/* ===== 重なりの解消 ===== */
+.cv{gap:.7em}
+.cv > b{line-height:1.1}
+.entrypass .epcode{gap:.6em}
+.entrypass .epcode b{line-height:1.2}
+.labwall{gap:.8em}
+.labwall .lbig{line-height:1.3}
+.labwall .lk{line-height:1.5}
+
+/* 受付：大きくした文字が札に収まるよう、QRと部屋コードを少し小さく */
+.entrypass .epqr{width:min(22cqh,100%)}
+.entrypass .epnote{width:min(22cqh,100%)}
+.entrypass .epcode b{font-size:3.1em}
+.entrypass{gap:1.5cqh}
+/* 話し合い：作品札の高さをそろえる */
+.hang figure{display:grid;grid-template-rows:auto 1fr}
+.hang figcaption{height:100%}
+.hang figcaption span{white-space:normal;overflow:visible;line-height:1.5}
+/* 鑑定書：文字を大きくした分、行の間を詰め、結果の説明ははんこの手前で折り返す */
+.sheet{font-size:.84em;padding:1em 2.4em 1.3em}
+.sheet .shead{margin-bottom:.3em}
+.sheet .crow{padding:.42em 0 .48em}
+.sheet .cres{margin-top:.7em}
+.sheet .cres span{max-width:calc(100% - 8.5em)}
+.sheet .cstamp{bottom:.9em}
+.hang .stats .si{margin-right:.9em}
 </style>
 </head>
 <body>
@@ -2322,7 +2382,7 @@ class TVView {
     else if(ph==='relay' && s.sub==='ready') t = s.step===0 ? ['アトリエ開室', `1番目は ${pname(room,s.order[0])}さん`, 'atelier'] : [`第${s.step+1}作`, `${pname(room,s.order[s.step])}さんの番`, 'atelier'];
     else if(ph==='judge') t=['鑑定所へ', `鑑定士 ${pname(room,s.judge)}さん`, 'lab'];
     else if(ph==='reveal') t=['展覧会', 'お題から順に、答え合わせ', 'lab'];
-    else if(ph==='discuss' && oldPh!=='discuss') t=['話し合い', 'どこで、誰が、すり替えたか', 'lab'];
+    else if(ph==='discuss' && oldPh!=='discuss') t=['話し合い', 'どこで、だれが、すり替えたか', 'lab'];
     else if(ph==='vote') t=['指名', 'スマホで、贋作師を選んでください', 'lab'];
     else if(ph==='verdict') t=['鑑定結果', '', 'lab'];
     if(!t) return;
@@ -2413,7 +2473,7 @@ class TVView {
     const qin=h('div',{class:'qrin'}); renderQR(qin, url);
     this.list = h('div',{class:'tags'});
     this.count = h('span',{class:'count'});
-    this.startBtn = ctx.engine ? h('button',{class:'btn primary big',onclick:()=>ctx.engine.startRound()},'この人数で開幕する') : null;
+    this.startBtn = ctx.engine ? h('button',{class:'btn primary big',onclick:()=>ctx.engine.startRound()},'この人数で始める') : null;
     this.startNote = h('p',{class:'note'});
     this.shell({phase:'受付中', noRoom:true, art: !!TITLE_ART && !this.ctx.compact, body:[
         h('div',{class:'qrbox'}, qin),
@@ -2568,7 +2628,7 @@ class TVView {
           h('div',{class:'result-line'}, h('span',{class:'k'},'お題'), h('span',{class:'v'},s.odai)),
           h('div',{class:'result-line'}, h('span',{class:'k'},'鑑定'), h('span',{class:'v'},s.judgeChoice||'答えなし')),
           h('div',{class:'verdictline'}, ok ? 'お題のまま、最後まで伝わりました。' : 'どこかで、絵がすり替わりました。'),
-          h('p',{class:'sub'},'このあと、誰がすり替えたかを話し合います。')));
+          h('p',{class:'sub'},'このあと、だれがすり替えたかを話し合います。')));
       } else {
         const f=this.frames[fi], art=h('div',{class:'art'}), fr=h('div',{class:'gframe'}), dr=drape(), box=h('div',{class:'stagebox'}, fr, dr);
         let plate;
@@ -2599,7 +2659,7 @@ class TVView {
     this.vcount=h('div',{class:'vcount'});
     this.shell({phase:'話し合い', body:[ h('div',{class:'pl'},'鑑定の4択'), opts, h('div',{class:'pl dnote2'},'お題以外の3つのどれかが、', h('br'), '贋作師への依頼でした。') ], big:this.bigClock(s.endsAt, {mmss:true, onTick:this.tickAt(10)}), gauge:{ends:s.endsAt, total:settingsOf(this.room).discussSecs*1000}},
       h('div',{class:'dhead'}, h('div',{class:'kicker'},'全作品'), this.vcount),
-      h('h2',{},'どこで、誰が、すり替えたか'),
+      h('h2',{},'どこで、だれが、すり替えたか'),
       thumbs);
     // 絵をできるだけ大きく：壁の残りの高さと幅から、列の数と1枚の大きさを決める
     const fit=()=>{ if(!thumbs.isConnected) return removeEventListener('resize',fit);
@@ -2703,7 +2763,7 @@ Object.assign(TVView.prototype, {
     const ctx=this.ctx;
     const qin=h('div',{class:'qrin'}); renderQR(qin, ctx.joinUrl);
     this.list=h('div',{class:'tags'}); this.count=h('span',{class:'count'});
-    this.startBtn = ctx.engine ? h('button',{class:'btn primary big',onclick:()=>ctx.engine.startRound()},'この人数で開幕する') : null;
+    this.startBtn = ctx.engine ? h('button',{class:'btn primary big',onclick:()=>ctx.engine.startRound()},'この人数で始める') : null;
     this.startNote=h('p',{class:'note'});
     const roles=h('div',{class:'lroles'},
       h('div',{}, roleIcon('citizen'), h('b',{},'画家'), h('span',{},...L('前の人の絵を、|記憶で描き直す'))),
@@ -2716,7 +2776,7 @@ Object.assign(TVView.prototype, {
       h('div',{class:'epk'},'スマホで参加'),
       h('div',{class:'epqr'}, qin),
       h('div',{class:'epcode'}, h('span',{},'部屋のコード'), h('b',{}, ctx.code)),
-      h('p',{class:'epnote'},...L('カメラで読み取るか、|入口の画面でコードを入れます。')))]});
+      h('p',{class:'epnote'},...L('カメラで読み取るか、|入口でコードを入れます。')))]});
   },
 
   /* 開幕準備（役の確認） */
@@ -2741,7 +2801,7 @@ Object.assign(TVView.prototype, {
       ? clock(h('b',{class:'count'}), s.endsAt, this.ctx.now, {onTick:sec=>{ const e=this.box.querySelector('.cv .count'); if(e){ e.classList.remove('pop'); void e.offsetWidth; e.classList.add('pop'); } if(sec>0) this.sfx('tick', sec<=1); }})
       : h('b',{}, String(s.step+1).padStart(2,'0'));
     const status = s.sub==='ready' ? 'まもなく制作' : s.sub==='view' ? (s.step===0?'お題を見ています':'前の絵を見ています') : '制作中';
-    this.scene({room:'atelier', title, sub:`第${s.step+1}作　全${s.order.length}作`, gauge: gtotal?{ends:s.endsAt,total:gtotal}:null, clock:clockEl, spots:[
+    this.scene({room:'atelier', title, sub:`第${s.step+1}作／全${s.order.length}作`, gauge: gtotal?{ends:s.endsAt,total:gtotal}:null, clock:clockEl, spots:[
       [SPOT.atelier.canvas,'cv '+(s.sub||''), num, h('div',{class:'cst'}, status), this.ticks],
       [[36,66.2,26,9.5],'caption', h('div',{class:'ck'},'いま描いているのは'), h('div',{class:'cwho'}, `${pname(this.room,cur)}さん`)],
       [[3.2,62,23,25],'memo', h('div',{class:'mh'},'制作メモ'), this.logs],
@@ -2822,11 +2882,11 @@ Object.assign(TVView.prototype, {
     const hang=h('div',{class:'hang',style:`--n:${n}`});
     hang.append(h('figure',{}, h('div',{class:'fr'}, h('div',{class:'odai'}, s.odai)), h('figcaption',{}, h('b',{},'お題'), h('span',{},'最初の言葉'))));
     asArr(s.order).forEach((id,i)=>{ const cv=h('canvas'), st=stats[id]||{};
-      hang.append(h('figure',{}, h('div',{class:'fr'}, cv), h('figcaption',{}, h('b',{},`${i+1}　${pname(this.room,id)}`), h('span',{}, statText(st)))));
+      hang.append(h('figure',{}, h('div',{class:'fr'}, cv), h('figcaption',{}, h('b',{},`${i+1}　${pname(this.room,id)}`), h('span',{class:'stats'}, ...statText(st).split('・').flatMap((t,k)=>k?[h('wbr'),h('nobr',{class:'si'},t)]:[h('nobr',{class:'si'},t)])))));
       requestAnimationFrame(()=>drawStrokes(cv, strokesOf(drawings[i]))); });
     const opts=h('div',{class:'opts4'}, h('span',{class:'ok'},'鑑定の4択'), asArr(s.options).map(w=>h('span',{class:'o'+(w===s.odai?' is-odai':'')+(w===s.judgeChoice?' is-judge':'')}, w, w===s.odai?h('small',{},'お題'):w===s.judgeChoice?h('small',{},'鑑定'):null)), h('span',{class:'onote'},'お題以外の3つのどれかが、贋作師への依頼でした'));
     this.vcount=h('div',{class:'vcount'});
-    this.scene({room:'gallery', title:'話し合い', sub:'どこで、誰が、すり替えたか', gauge:{ends:s.endsAt,total:settingsOf(this.room).discussSecs*1000}, clock:this.bigClock(s.endsAt,{mmss:true,onTick:this.tickAt(10)}), footNote:this.vcount, spots:[
+    this.scene({room:'gallery', title:'話し合い', sub:'どこで、だれが、すり替えたか', gauge:{ends:s.endsAt,total:settingsOf(this.room).discussSecs*1000}, clock:this.bigClock(s.endsAt,{mmss:true,onTick:this.tickAt(10)}), footNote:this.vcount, spots:[
       [[6,30.5,88,39],'gwall', hang, opts],
     ]});
   },
@@ -2926,7 +2986,7 @@ function phraseSplit(s){
   return out;
 }
 function wrapText(node){
-  const s=node.nodeValue; if(!s || s.length<10 || !JP.test(s)) return;
+  const s=node.nodeValue; if(!s || s.length<6 || !JP.test(s)) return;
   const p=node.parentNode; if(!p || p.nodeName==='NOBR' || (p.closest && p.closest('textarea,input,script,style,svg,canvas,.nowrap'))) return;
   const d=getComputedStyle(p).display; if(d.includes('flex')||d.includes('grid')) return;   // 並べる箱の中では、文字の塊を分けない
   const parts=phraseSplit(s); if(parts.length<2) return;
@@ -3136,7 +3196,7 @@ class PhoneView {
   }
   b_reveal(){ if(this.tvMode()) this.page(this.pcard('いまは','展覧会',L('テレビを見てください。|お題から順に、全員の絵を見ていきます。')), h('div',{class:'grow'})); else this.page(this.sharedView(), h('div',{class:'grow'})); }
   b_discuss(s){
-    const top = this.tvMode() ? this.pcard('いまは','話し合い',L('テレビに全員の絵が並んでいます。|誰がすり替えたかを話し合ってください。')) : this.sharedView();
+    const top = this.tvMode() ? this.pcard('いまは','話し合い',L('テレビに全員の絵が並んでいます。|だれがすり替えたかを話し合ってください。')) : this.sharedView();
     this.page(top, this.voteBlock(s, true), h('div',{class:'grow'}));
   }
   // 指名の欄。話し合いの間から使える（全員がそろえば時間を待たずに結果へ）
