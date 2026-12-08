@@ -1877,6 +1877,15 @@ canvas.pad,.viewbox canvas,.viewbox .odai{max-width:100%;height:auto!important;a
 .sheet .cres span{max-width:calc(100% - 8.5em)}
 .sheet .cstamp{bottom:.9em}
 .hang .stats .si{margin-right:.9em}
+
+/* CPU（試し遊び用）の操作：主な操作より控えめに、文字のボタンで */
+.cpubox{display:flex;align-items:baseline;justify-content:center;flex-wrap:wrap;gap:.3em 1.2em}
+.cpubtn{font:inherit;background:none;border:none;border-bottom:1px solid currentColor;color:var(--ink);padding:.2em 0;cursor:pointer;letter-spacing:.08em;font-weight:700}
+.cpubtn:disabled{color:var(--sub);border-color:transparent;cursor:default}
+.cpunote{color:var(--sub);font-size:.85em;letter-spacing:.04em}
+.startspot .cpuslot{font-size:max(.8em,1.6cqh)}
+.phone .cpuslot{margin:16px 0 0}
+.phone .cpubox.compact{justify-content:flex-start;font-size:14px}
 </style>
 </head>
 <body>
@@ -2373,6 +2382,7 @@ class TVView {
       if(old!==null && !this.ctx.compact) this.cut(s, old);
     }
     this.update && this.update();
+    if(this.cpuSlot && this.cpuSlot.isConnected) this.cpuSlot.replaceChildren(cpuButtons(this.ctx, this.room));
   }
   // 場面の見出しを全面に出してから本題へ（タメ）。アトリエと鑑定所で色を変える
   cut(s, old){
@@ -2771,7 +2781,7 @@ Object.assign(TVView.prototype, {
       h('div',{}, roleIcon('judge'), h('b',{},'鑑定士'), h('span',{},...L('描かずに、|最後の絵だけを見て当てる'))));
     this.scene({room:'hall', title:'受付中', sub:'5人から8人で遊べます', noRoom:true, hudR:roles, spots:[
       [SPOT.hall.panel,'board', h('div',{class:'bhead'}, h('span',{},'本日の出展者'), this.count), this.list],
-      [[32.1,66.5,34.9,10],'startspot', this.startBtn, this.startNote, h('div',{class:'srow'}, guideBtn('ontv'), ctx.engine?this.settingsBox():null)],
+      [[32.1,66.5,34.9,10],'startspot', this.startBtn, this.startNote, h('div',{class:'srow'}, guideBtn('ontv'), ctx.engine?this.settingsBox():null), ctx.engine?(this.cpuSlot=h('div',{class:'cpuslot'})):null],
     ], overlay:[h('aside',{class:'entrypass'},
       h('div',{class:'epk'},'スマホで参加'),
       h('div',{class:'epqr'}, qin),
@@ -2977,7 +2987,7 @@ function phraseSplit(s){
   for(let i=0;i<s.length;i++){
     const a=s[i], b=s[i+1]; cur+=a;
     if(b===undefined) break;
-    const brk = ('、。！？'.includes(a) && !'、。」）』'.includes(b)) || ('」）』'.includes(a) && !isHira(b) && !'、。」）』'.includes(b))
+    const brk = ('、。！？・'.includes(a) && !'、。」）』'.includes(b)) || ('」）』'.includes(a) && !isHira(b) && !'、。」）』'.includes(b))
       || ('「（『'.includes(b) && !'「（『'.includes(a))
       || (PART.includes(a) && isHira(a) && isKanjiKata(b) && !(a==='て'&&b==='い'));
     if(brk){ out.push(cur); cur=''; }
@@ -3044,6 +3054,7 @@ class PhoneView {
   constructor(box, ctx){ this.box=box; this.ctx=ctx; this.key=null; this.auto=false; }
   get me(){ return this.ctx.pid; }
   sfx(n,...a){ if(this.ctx.sound!==false) play(n,...a); }
+  buzz(p){ if(!this.ctx.cpu) buzz(p); }
   render(room){
     this.room=room||{}; const s=this.room.state||{}, pr=(this.room.priv||{})[this.me]||{};
     applyAccent(this.box, s.round);
@@ -3057,6 +3068,7 @@ class PhoneView {
     if(key!==this.key){ this.key=key; this.pad&&this.pad.destroy(); this.pad=null; this.box.innerHTML=''; this.shared=null; this.build(s.phase||'lobby', s, pr); }
     if(this.shared) this.shared.render(this.room);
     this.upd && this.upd();
+    if(this.cpuSlot && this.cpuSlot.isConnected) this.cpuSlot.replaceChildren(cpuButtons(this.ctx, this.room, true));
     if(this.auto) this.autoAct(s, pr);
   }
   kicked(){ if(this.key==='kicked') return; this.key='kicked'; this.box.innerHTML=''; this.box.append(h('div',{class:'phone'}, h('h2',{},'参加者から外れました'), h('p',{},'もう一度参加するには、部屋のコードを入れ直してください。'), h('a',{class:'btn',href:location.pathname},'入口へ'))); }
@@ -3097,7 +3109,7 @@ class PhoneView {
   chooser(items, confirmText, onConfirm, cls){
     let sel=null;
     const ok=h('button',{class:'btn primary wide confirm',disabled:true,onclick:()=>{ if(!sel) return; ok.disabled=true; grid.querySelectorAll('button').forEach(b=>b.disabled=true); this.sfx('click'); onConfirm(sel); }}, '選んでください');
-    const grid=h('div',{class:cls||'votegrid'}, items.map(it=>{ const b=h('button',{class:'btn',onclick:()=>{ sel=it; grid.querySelectorAll('button').forEach(x=>x.classList.toggle('sel', x===b)); ok.disabled=false; ok.textContent=confirmText(it.label); buzz(20); }}, it.label); return b; }));
+    const grid=h('div',{class:cls||'votegrid'}, items.map(it=>{ const b=h('button',{class:'btn',onclick:()=>{ sel=it; grid.querySelectorAll('button').forEach(x=>x.classList.toggle('sel', x===b)); ok.disabled=false; ok.textContent=confirmText(it.label); this.buzz(20); }}, it.label); return b; }));
     return h('div',{class:'chooser'}, grid, ok);
   }
   // 次の回を始める（テレビを触らずに進めるためのボタン）
@@ -3113,7 +3125,7 @@ class PhoneView {
   }
   b_lobby(){
     if(this.ctx.engine){ // スマホだけのときのホスト
-      this.page(h('h2',{},'入館受付'), h('p',{},'ほかの人は、このQRコードを読み取るか、部屋のコードで参加します。'), guideBtn('onphone'), this.sharedView());
+      this.page(h('h2',{},'入館受付'), h('p',{},'ほかの人は、このQRコードを読み取るか、部屋のコードで参加します。'), (this.cpuSlot=h('div',{class:'cpuslot'})), guideBtn('onphone'), this.sharedView());
       return;
     }
     this.list=h('ul',{class:'plist'}); const card=this.pcard('受付が済みました','', L('全員がそろうまで待ってください。'+(this.tvMode()?'|進行はテレビに出ます。':'')));
@@ -3139,7 +3151,7 @@ class PhoneView {
   }
   b_relay(s, pr){
     const mine = s.order[s.step]===this.me;
-    if(mine && s.sub==='ready'){ buzz([80,60,80]); this.sfx('myturn'); return this.page(h('h2',{},'まもなくあなたの番です'), h('p',{}, s.step===0?'最初にお題の言葉が出ます。':L('前の人の絵が数秒だけ出ます。|よく見て覚えてください。')), pr.role==='saboteur'?this.reminder(pr):null, h('div',{class:'grow'})); }
+    if(mine && s.sub==='ready'){ this.buzz([80,60,80]); this.sfx('myturn'); return this.page(h('h2',{},'まもなくあなたの番です'), h('p',{}, s.step===0?'最初にお題の言葉が出ます。':L('前の人の絵が数秒だけ出ます。|よく見て覚えてください。')), pr.role==='saboteur'?this.reminder(pr):null, h('div',{class:'grow'})); }
     if(mine && s.sub==='view') return this.b_view(s, pr);
     if(mine && s.sub==='draw') return this.b_draw(s, pr);
     const pos = s.order.indexOf(this.me);
@@ -3176,7 +3188,7 @@ class PhoneView {
       onClear:()=>{ stats.clear++; log('clear'); save(false); db.set('live',{pid:me, step, n:0}); },
     });
     this.pad=pad;
-    clock(cd, s.endsAt, now, {onTick:(sec)=>{ if(sec<=0 && !submitted) submit(false); else if(sec>0 && sec<=5){ this.sfx('tick', sec<=3); if(sec<=3) buzz(30); } }});
+    clock(cd, s.endsAt, now, {onTick:(sec)=>{ if(sec<=0 && !submitted) submit(false); else if(sec>0 && sec<=5){ this.sfx('tick', sec<=3); if(sec<=3) this.buzz(30); } }});
     const btn=h('button',{class:'btn primary wide',style:'margin-top:10px',onclick:()=>submit(true)},'これで完成');
     this.page(h('div',{class:'padwrap'},
       h('div',{class:'padtop'}, h('div',{}, h('b',{class:'serif',style:'font-size:1.2em;letter-spacing:.1em'},'描いてください'), pr.role==='saboteur'?h('div',{class:'muted',style:'font-size:.8em'},'依頼の題は、下を長押しすると出ます'):null), cd),
@@ -3190,7 +3202,7 @@ class PhoneView {
     const size=Math.min(this.padSize(), (this.ctx.frameH||innerHeight)-380), cv=h('canvas',{style:`width:${size}px;height:${size}px`}), cd=h('span',{class:'cd',style:'font-size:1.8em'});
     clock(cd, s.endsAt, this.ctx.now);
     requestAnimationFrame(()=>drawStrokes(cv, strokesOf(asArr(this.room.drawings)[s.order.length-1])));
-    buzz(120); this.sfx('myturn');
+    this.buzz(120); this.sfx('myturn');
     this.page(h('div',{class:'padtop'}, h('h2',{style:'margin:0'},'何の絵ですか'), cd), h('div',{class:'viewbox'}, cv),
       this.chooser(asArr(s.options).map(w=>({key:w,label:w})), w=>`「${w}」で鑑定する`, it=>this.ctx.db.set('judgeAnswer',{choice:it.key, by:this.me}), 'choices'));
   }
@@ -3289,6 +3301,41 @@ async function connect(code){
   await loadFirebase(); return new FireDB(code);
 }
 
+
+/* ---------- CPU（試し遊び用） ----------
+   受付で親（テレビ、またはスマホだけで遊ぶときの進行役）が足す。CPUの操作は親の端末が代わりに行う。
+   人が足りないときの練習や、少人数での動作確認に使う。 */
+const CPU_NAMES=['CPUあお','CPUみどり','CPUしろ','CPUくろ','CPUあか','CPUきいろ','CPUむらさき','CPUちゃ'];
+function addCpu(db, room){
+  const ps=plist(room); if(ps.length>=MAX_P) return;
+  const used=new Set(ps.map(p=>p.name)); const name=CPU_NAMES.find(n=>!used.has(n)) || ('CPU'+(ps.length+1));
+  db.update('players/'+newPid(),{name, cpu:true, joinedAt:Date.now(), online:true});
+}
+function removeCpu(db, room){
+  const c=plist(room).filter(p=>p.cpu); if(!c.length) return;
+  db.remove('players/'+c[c.length-1].id);
+}
+function cpuRunner(db, code, mode){
+  const clients={}, holder=h('div',{style:'position:fixed;left:-9999px;top:0;width:390px;height:760px;overflow:hidden','aria-hidden':'true'});
+  document.body.append(holder);
+  return r=>{
+    const ps=(r&&r.players)||{};
+    for(const [pid,p] of Object.entries(ps)){
+      if(p && p.cpu && !clients[pid]){ const b=h('div'); holder.append(b);
+        const pv=new PhoneView(b,{db, pid, code, now:()=>db.now(), mode, frameH:760, minP:MIN_P, cpu:true, sound:false}); pv.auto=true; clients[pid]={b,pv}; }
+    }
+    for(const pid of Object.keys(clients)) if(!ps[pid] || !ps[pid].cpu){ clients[pid].b.remove(); delete clients[pid]; }
+    for(const c of Object.values(clients)) c.pv.render(r);
+  };
+}
+function cpuButtons(ctx, room, compact){
+  const n=plist(room).filter(p=>p.cpu).length, full=plist(room).length>=MAX_P;
+  return h('div',{class:'cpubox'+(compact?' compact':'')},
+    h('button',{class:'cpubtn',disabled:full,onclick:ev=>{ ev.stopPropagation(); addCpu(ctx.db, room); }},'CPUを足す'),
+    n?h('button',{class:'cpubtn',onclick:ev=>{ ev.stopPropagation(); removeCpu(ctx.db, room); }},'CPUを減らす'):null,
+    h('span',{class:'cpunote'}, n?`CPU ${n}人（操作はこの端末が代わりに行います）`:'人が足りないときは、CPUを入れて遊べます'));
+}
+
 async function startTV(){
   if(!window.FIREBASE_CONFIG) return fail('Firebaseが未設定です。試験モードをお使いください。');
   let code = Q.get('tv');
@@ -3300,7 +3347,8 @@ async function startTV(){
   const engine=new Engine(db);
   const box=h('div',{class:'tvbox',style:'position:fixed;inset:0'}); APP.append(box);
   const tv=new TVView(box,{db, engine, code, now:()=>db.now(), joinUrl:baseUrl+'?join='+code, minP:MIN_P, mode:'tv'});
-  db.on('', r=>{ tv.render(r); persistSettings(r); });
+  const cpu=cpuRunner(db, code, 'tv');
+  db.on('', r=>{ tv.render(r); persistSettings(r); cpu(r); });
   document.addEventListener('click', unlockAudio, {once:true});
   BGM.enabled=true;
   keepAwake();
@@ -3329,7 +3377,8 @@ async function startHostPhone(){
   const engine=new Engine(db);
   const box=h('div'); APP.append(box);
   const pv=new PhoneView(box,{db, engine, pid, code, now:()=>db.now(), joinUrl:baseUrl+'?join='+code, minP:MIN_P, mode:'phone'});
-  db.on('', r=>{ pv.render(r); persistSettings(r); });
+  const cpu=cpuRunner(db, code, 'phone');
+  db.on('', r=>{ pv.render(r); persistSettings(r); cpu(r); });
   BGM.enabled=true;
   keepAwake();
 }
@@ -3449,7 +3498,8 @@ function startLocal(){
       h('span',{class:'muted'}, mode==='tv'?'テレビ＋スマホ':'スマホだけ'), h('a',{href:mode==='tv'?'?local&phone':'?local',style:'color:inherit;font-size:12px'}, mode==='tv'?'スマホだけの表示に切り替え':'テレビ＋スマホの表示に切り替え')),
     left, h('div',{class:'right'}, tabs, phones)));
   autoBox.addEventListener('change',()=>setActive(active));
-  db.on('', r=>{ tv.render(r); for(const c of Object.values(clients)) c.pv.render(r); });
+  const cpu=cpuRunner(db, code, mode);
+  db.on('', r=>{ tv.render(r); for(const c of Object.values(clients)) c.pv.render(r); cpu(r); });
   window.__dk={db, engine, clients, tv, addPlayer, setActive};
   document.addEventListener('click', unlockAudio, {once:true});
 }
