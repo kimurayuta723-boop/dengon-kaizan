@@ -2059,7 +2059,7 @@ canvas.pad,.viewbox canvas,.viewbox .odai{max-width:100%;height:auto!important;a
 @keyframes lightsIn{from{opacity:0}}
 .lights.out{opacity:0}
 .lights .lhd{display:flex;flex-direction:column;gap:.8em;padding-bottom:1.5em;border-bottom:1px solid rgba(239,233,221,.2)}
-.lights .lhd span{font-size:.86em;letter-spacing:.32em;color:rgba(239,233,221,.55)}
+.lights .lhd > span{font-size:.86em;letter-spacing:.32em;color:rgba(239,233,221,.55)}
 .lights .lhd b{font-family:var(--serif);font-weight:800;font-size:2.5em;letter-spacing:.14em;line-height:1.3}
 .lights .lrow{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:2.6cqw;align-items:start;align-self:center;max-width:min(100%,calc(var(--n) * 30cqh));justify-self:center;width:100%;margin-top:-2cqh;font-size:1.15em}
 .lp{position:relative;display:flex;flex-direction:column;align-items:center}
@@ -2222,6 +2222,53 @@ canvas.pad,.viewbox canvas,.viewbox .odai{max-width:100%;height:auto!important;a
 /* 補助の文字の灰色：紙との明るさの差 約5:1（小さな文字の基準 4.5:1 を満たす） */
 .phone .phwho .vols{margin-left:auto;display:flex;gap:0}
 .phone .phwho .vols .snd{font-size:12px;padding:2px 0 2px 10px;margin-left:10px;border-left:1px solid var(--hair);background:none;border-top:none;border-right:none;border-bottom:none;color:var(--sub);letter-spacing:.04em}
+/* 小さな文字のボタンも、指で押せる広さ（高さ40px以上）を取る。見た目の位置は変えない */
+.phone .phwho .vols .snd{padding:11px 0 11px 10px;margin:-9px 0 -9px 10px}
+.phone .ph .me .snd{min-height:40px}
+.tv.line .lfoot .hrow .btn.small,.tv.line .lfoot .host > .btn.small{min-height:30px;padding-top:5px;padding-bottom:5px}
+.dsnd .dsb{min-height:34px}
+
+/* ===== 切り替えの速さ（ゆっくりに）と乱れの修正 ===== */
+/* 部屋の移動：文字は動かさず、出て消えてから、紙の壁が流れる（文字がぶれない・重ならない） */
+.tv.line .passage{animation:passOut2 2.6s cubic-bezier(.65,0,.3,1) forwards}
+.tv.line .passage.quick{animation-duration:1.8s}
+.tv.line .passage .pin{animation:passText2 2.6s linear forwards}
+.tv.line .passage.quick .pin{animation-duration:1.8s}
+@keyframes passOut2{0%,62%{transform:translateX(0)}100%{transform:translateX(-101%)}}
+@keyframes passText2{0%{opacity:0}14%,48%{opacity:1}60%,100%{opacity:0}}
+/* 幕開け：題字が消えてから幕が開く */
+.tv.line .maku .mkl{animation:curL 3.6s cubic-bezier(.6,0,.25,1) forwards}
+.tv.line .maku .mkr{animation:curR 3.6s cubic-bezier(.6,0,.25,1) forwards}
+.tv.line .maku .mkt{animation:curText2 3.6s linear forwards}
+.tv.line .maku.quick .mkl,.tv.line .maku.quick .mkr,.tv.line .maku.quick .mkt{animation-duration:2.4s}
+@keyframes curText2{0%{opacity:0}10%,40%{opacity:1}50%,100%{opacity:0}}
+/* 手番の交代 */
+.tv.line .spot.cv.swapin{animation:paperIn .85s cubic-bezier(.3,1.15,.5,1) both}
+/* 照明の場面：下の鑑定書を隠す（透けて見えないように）。暗くなる速さもゆっくりに */
+.tv.line.lighting > .stagewrap{visibility:hidden}
+.shared .tv.line.lighting > .stagewrap{display:none}
+.lights{animation:lightsIn .9s both}
+.lights.out{transition:opacity .6s}
+
+/* ===== 表彰の間：賞状を壁に合わせる ===== */
+.tv.line[data-room=awards] .awall{gap:1.6em;align-items:stretch}
+.tv.line[data-room=awards] .award{height:100%;box-sizing:border-box}
+/* 額縁のレールから吊るす2本の細いワイヤー（賞状の上端からレールまで） */
+.tv.line[data-room=awards] .award::before,.tv.line[data-room=awards] .award::after{content:"";position:absolute;bottom:100%;width:1px;height:6.9%;background:var(--ink);opacity:.55}
+.tv.line[data-room=awards] .award::before{left:22%}
+.tv.line[data-room=awards] .award::after{right:22%}
+/* 4枚の区切り線と名前の高さをそろえる（説明と記録の行数が違っても、2行分の高さを取る） */
+.tv.line[data-room=awards] .award .aww{min-height:3.3em}
+.tv.line[data-room=awards] .award .awv{min-height:3.2em}
+.tv.line[data-room=awards] .award .awn{min-height:3.4em}
+.phone .fswrap{display:flex;align-items:center;gap:12px;margin-top:14px;padding-top:12px;border-top:1px solid var(--hair);font-size:12px;color:var(--sub);line-height:1.6}
+.phone .fswrap .fsrow{flex:none;min-height:40px;padding:0 14px;border:1px solid var(--ink);background:var(--paper2);color:var(--ink);font:inherit;font-size:13px;letter-spacing:.08em}
+/* スマホだけのとき：照明の場面を狭い画面に収める */
+.shared .tv.line .lights{overflow:hidden}
+.shared .tv.line .lights .lhd b{font-size:1.6em;overflow-wrap:anywhere}
+.tv.line .lights .lhd b .ph{display:inline-block;max-width:100%}
+.shared .tv.line .lights .lrow{grid-template-columns:repeat(auto-fill,minmax(80px,1fr))}
+.shared .tv.line .lp .lsab{letter-spacing:.2em;font-size:.95em;padding:.35em .45em .35em .65em}
 /*POLISH_END*/
 </style>
 </head>
@@ -2251,7 +2298,7 @@ const FB_VERSION = '10.12.2';
 const DB_ROOT = 'dengon/rooms/';
 const MIN_P = 5, MAX_P = 8;
 const ROLES_SECS = 90;   // 役を確かめる時間の上限
-const DEFAULTS = {viewSecs:4, drawSecs:30, judgeSecs:15, discussSecs:120, voteSecs:30, frameSecs:3, levels:{'易':true,'普通':true,'難':true}, jokeRate:0.33};
+const DEFAULTS = {viewSecs:4, drawSecs:30, judgeSecs:25, discussSecs:120, voteSecs:30, frameSecs:3, levels:{'易':true,'普通':true,'難':true}, jokeRate:0.33};
 
 /* ---------- 小道具 ---------- */
 const $ = (s, r=document) => r.querySelector(s);
@@ -2296,6 +2343,15 @@ function unlockAudio(){
 }
 function audioReady(){ return SOUND_ON && AC && AC.state==='running'; }
 function setSound(on){ SOUND_ON=on; try{ localStorage.setItem('dengon_sound', on?'on':'off'); }catch(e){} if(on){ unlockAudio(); setTimeout(()=>play('click'),60); } refreshSoundLabels(); setTimeout(()=>{ try{ bgmTick(); }catch(e){} },100); }
+// 全画面表示。対応していない端末（iPhoneのSafariなど）ではボタンを出さない
+function fsEnabled(){ return !!(document.fullscreenEnabled || document.webkitFullscreenEnabled); }
+function fsOn(){ return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+function fsLabel(){ return fsOn() ? '全画面を戻す' : '全画面'; }
+function toggleFs(){ try{ if(fsOn()) (document.exitFullscreen||document.webkitExitFullscreen).call(document); else { const el=document.documentElement; (el.requestFullscreen||el.webkitRequestFullscreen).call(el); } }catch(e){} }
+function fsBtn(cls){ if(!fsEnabled()) return null; return h('button',{class:cls,'data-fs':'1',title:'全画面表示の切り替え',onclick:ev=>{ ev.stopPropagation(); toggleFs(); }}, fsLabel()); }
+['fullscreenchange','webkitfullscreenchange'].forEach(t=>document.addEventListener(t,()=>document.querySelectorAll('[data-fs]').forEach(b=>b.textContent=fsLabel())));
+// スマホの受付に出す「全画面で遊ぶ」。見出しの行には収まらないので、受付の画面だけに置く
+function fsRow(){ const b=fsBtn('fsrow'); if(!b) return null; b.textContent=fsOn()?'全画面を戻す':'全画面で遊ぶ'; b.addEventListener('click',()=>setTimeout(()=>{ b.textContent=fsOn()?'全画面を戻す':'全画面で遊ぶ'; },300)); b.removeAttribute('data-fs'); return h('div',{class:'fswrap'}, b, h('span',{},'ブラウザの枠を隠して、描く紙を広く使えます')); }
 function soundLabel(){ return !SOUND_ON ? '音：切' : (AC && AC.state==='running') ? '音：入' : '音を出す'; }
 function refreshSoundLabels(){ document.querySelectorAll('[data-snd]').forEach(b=>b.textContent=soundLabel()); document.querySelectorAll('[data-bgm]').forEach(b=>b.textContent=bgmLabel()); document.querySelectorAll('[data-sfx]').forEach(b=>b.textContent=sfxLabel()); }
 // ホーム（入口の画面）へ戻る。1回目で確認の表示に変わり、3秒以内にもう一度押すと戻る
@@ -2703,8 +2759,8 @@ class Engine {
 
 /* ---------- 残り時間の表示 ---------- */
 const CLOCKS = new Set();
-setInterval(()=>{ for(const c of CLOCKS){ if(!c.el.isConnected){ CLOCKS.delete(c); continue; } const ms=Math.max(0,c.ends-c.now()); const s=Math.ceil(ms/1000); const txt = c.mmss ? `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}` : String(s); if(c.el.textContent!==txt) c.el.textContent=txt; c.el.classList.toggle('warn', s<=5 && ms>0); if(c.onTick && c.last!==s){ c.last=s; c.onTick(s); } } }, 100);
-function clock(el, ends, now, opt={}){ CLOCKS.add({el, ends, now, ...opt}); return el; }
+setInterval(()=>{ for(const c of CLOCKS){ if(!c.el.isConnected){ CLOCKS.delete(c); continue; } const ms=Math.max(0,c.ends-c.now()); const s=Math.ceil(ms/1000); const txt = c.mmss ? `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}` : String(s); if(c.el.textContent!==txt) c.el.textContent=txt; c.el.classList.toggle('warn', s<=5 && ms>0 && c.total>10000); /* 4秒だけ見る場面などの短い時計は、最初から朱にならないようにする */ if(c.onTick && c.last!==s){ c.last=s; c.onTick(s); } } }, 100);
+function clock(el, ends, now, opt={}){ CLOCKS.add({el, ends, now, total:ends-now(), ...opt}); return el; }
 
 /* =========================================================
    テレビ画面（スマホだけで遊ぶときは、各スマホに縮めて表示）
@@ -2858,13 +2914,14 @@ class TVView {
     if(sb.phase==='vote' && Object.keys(b.votes||{}).length>Object.keys(a.votes||{}).length) this.sfx('click');
     const la=a.logs||{}; if(Object.entries(b.logs||{}).some(([k,l])=>!la[k] && l.k==='timeout')) this.sfx('timeout');
   }
+  audioBtns(cls){ if(!this._ab){ this._ab=[soundBtn(cls), sfxBtn(cls), bgmBtn(cls), fsBtn(cls)].filter(Boolean); } return this._ab; }
   hostBar(){
     const e=this.ctx.engine, p=(this.room.state||{}).phase;
     const label = HOST_LABEL[p];
     return h('div',{class:'host'},
       label ? h('button',{class:'btn small',onclick:()=>e.next()},label) : null,
       p==='verdict' ? h('button',{class:'btn small',onclick:()=>e.toAwards()},'表彰式へ') : null,
-      h('div',{class:'hrow'}, soundBtn('btn small'), sfxBtn('btn small'), bgmBtn('btn small'), homeBtn('btn small'),
+      h('div',{class:'hrow'}, ...this.audioBtns('btn small'), homeBtn('btn small'),
         p && p!=='lobby' ? h('button',{class:'btn small',onclick:()=>{ if(confirm('受付に戻りますか？ この回の記録は消えます。')) e.toLobby(); }},'受付に戻る') : null));
   }
   build(phase){ const f = this['L_'+phase] || this['b_'+phase]; if(f) f.call(this); else this.shell({phase:'準備中'}); this.update = this['u_'+(phase==='none'?'lobby':phase)] || null; }
@@ -2902,7 +2959,7 @@ class TVView {
       h('div',{class:'grid'},
         h('span',{},'前の絵を見る時間'), sel('viewSecs',[3,4,5,6,8],v=>v+'秒'),
         h('span',{},'描く時間'), sel('drawSecs',[20,25,30,35,40,45],v=>v+'秒'),
-        h('span',{},'鑑定の時間'), sel('judgeSecs',[10,15,20,30],v=>v+'秒'),
+        h('span',{},'鑑定の時間'), sel('judgeSecs',[15,20,25,30,40],v=>v+'秒'),
         h('span',{},'話し合いの時間'), sel('discussSecs',[60,90,120,180,240],v=>v/60+'分'),
         h('span',{},'指名の時間'), sel('voteSecs',[20,30,45,60],v=>v+'秒'),
         h('span',{},'ネタ枠'), sel('jokeRate',[0,0.33,0.5],v=>v===0?'入れない':v<0.4?'ときどき（約3回に1回）':'多め（2回に1回）'),
@@ -3138,7 +3195,7 @@ const SPOT = {
   lab:     { wall:[21.4,24.3,57.2,45.4] },
   gallery1:{ frame:[42.5,36.3,14.7,23.6] },
   gallery: { wall:[4.5,26.0,91.0,44.0] },
-  awards:  { wall:[17.6,27.4,64.8,39.8] },
+  awards:  { wall:[20.5,29.0,58.95,35.4] },   // 壁（左右 18.9〜81.05%、額縁のレール 26.6% 〜 腰板 66.6%）の内側に、上下左右を同じ余白で収める
   cert:    { sheet:[33.2,30.4,32.6,42.0] },
 };
 const pct = r => `left:${r[0]}%;top:${r[1]}%;width:${r[2]}%;height:${r[3]}%`;
@@ -3183,11 +3240,11 @@ Object.assign(TVView.prototype, {
     else if(ph==='reveal'){
       const art=LINEART.curtain, half=()=>art?h('b',{class:'mkimg',style:`background-image:url(${art})`}):null;
       const c=h('div',{class:'maku'+(first?'':' quick')+(art?' art':''),'aria-hidden':'true'}, h('i',{class:'mkl'}, half()), h('i',{class:'mkr'}, half()), h('div',{class:'mkt'}, h('span',{},'お題から順に、答え合わせ'), h('b',{},'展覧会')));
-      tv.append(c); setTimeout(()=>c.remove(), first?2600:1700); return;
+      tv.append(c); setTimeout(()=>c.remove(), first?3700:2500); return;
     }
     if(!t) return;
     const el=h('div',{class:'passage'+(first?'':' quick'),'aria-hidden':'true'}, h('div',{class:'pin'}, h('span',{}, t[1]), h('b',{}, t[0])));
-    tv.append(el); setTimeout(()=>el.remove(), first?1700:1000);
+    tv.append(el); setTimeout(()=>el.remove(), first?2700:1900);
   },
 
   /* 受付 */
@@ -3302,7 +3359,7 @@ Object.assign(TVView.prototype, {
         this.fbox.append(dr); dr.open(()=>this.sfx('curtain'));
       }
     }
-    if(fi==='intro' && !this.introHit && t>=1800 && this.introBig){ this.introHit=true; this.introBig.style.visibility='visible'; this.sfx('hit'); }
+    if(fi==='intro' && !this.introHit && t>=3900 && this.introBig){ this.introHit=true; this.introBig.style.visibility='visible'; this.sfx('hit'); }
     if(typeof fi==='number' && this.cv && this.cv.isConnected) drawStrokes(this.cv, this.cvStrokes, frac);
   },
 
@@ -3351,12 +3408,14 @@ Object.assign(TVView.prototype, {
     ], overlay:[L.box]});
     const end={saboteur:'sinister', citizens:'win', draw:'even'}[r.outcome];
     // 前半：照明を落として贋作師を明かす。後半：鑑定書に書き込み、判子を押す
-    const LM=LIGHTS_MS, steps=[...L.steps,
-      [LM-450,()=>L.box.classList.add('out')],
+    // 鑑定書：照明の場面で名前はもう明かしたので、黒塗りはしない。1行ずつ、ゆっくり書き込む
+    const e0=$('#sabname',this.box); if(e0) e0.classList.remove('redact');
+    const LM=L.end, steps=[...L.steps,
+      [LM-600,()=>L.box.classList.add('out')],
       [LM,()=>{ L.box.remove(); tv.classList.remove('lighting'); this.sceneEl && this.sceneEl.classList.add('zoomed'); }],
-      [LM+500,()=>rows[0].classList.add('show')],[LM+900,()=>{ const e=$('#sabname',this.box); if(e) e.classList.remove('redact'); }],
-      [LM+2100,q=>{ rows[1].classList.add('show'); if(q) this.sfx('pageflip'); }],[LM+3500,q=>{ rows[2].classList.add('show'); if(q) this.sfx('pageflip'); }],
-      [LM+5100,q=>{ res.classList.add('show'); }],[LM+6300,q=>{ stamp.classList.add('show'); if(q){ this.sfx('sticker'); setTimeout(()=>this.sfx(end),400); } }]];
+      [LM+1200,q=>{ rows[0].classList.add('show'); if(q) this.sfx('pageflip'); }],
+      [LM+3000,q=>{ rows[1].classList.add('show'); if(q) this.sfx('pageflip'); }],[LM+4900,q=>{ rows[2].classList.add('show'); if(q) this.sfx('pageflip'); }],
+      [LM+7000,q=>{ res.classList.add('show'); }],[LM+8600,q=>{ stamp.classList.add('show'); if(q){ this.sfx('sticker'); setTimeout(()=>this.sfx(end),400); } }]];
     const t0=s.verdictAt, el=this.ctx.now()-t0;
     if(el<LM){ tv.classList.add('lighting'); if(this.ctx.sound!==false) bgmDuck((LM-el)/1000); } else L.box.remove();
     for(const [at,fn] of steps){ if(el>=at+300) fn(false); else setTimeout(()=>{ if(stamp.isConnected) fn(true); }, Math.max(0,at-el)); }
@@ -3369,18 +3428,16 @@ Object.assign(TVView.prototype, {
     const s=this.room.state, c=r.counts||{}, ids=asArr(s.order);
     const lamp=()=>{ const i=h('span',{class:'lamp'}); if(LINEART.lamp){ i.append(h('img',{src:LINEART.lamp, alt:''})); return i; } i.innerHTML='<svg viewBox="0 0 64 20" aria-hidden="true"><path d="M32 0v7M10 7h44l-5 6H15z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>'; return i; };
     const plates={}; ids.forEach(id=>{ plates[id]=h('div',{class:'lp on'}, lamp(), h('i',{class:'cone'}), h('div',{class:'plt'}, h('b',{},nmSpan(pname(this.room,id),'',4,true)), h('span',{},`指名 ${c[id]||0}`))); });
-    const head=h('b',{},'贋作師は、この中にいます');
+    const phr=(...xs)=>xs.map(x=>h('span',{class:'ph'},x)); const head=h('b',{},...phr('贋作師は、','この中に','います'));
     const box=h('div',{class:'lights'},
       h('div',{class:'lhd'}, h('span',{},`第${s.round}回展　鑑定結果`), head),
       h('div',{class:'lrow',style:`--n:${ids.length}`}, ...ids.map(id=>plates[id])));
     const sab=r.saboteur, inn=ids.filter(id=>id!==sab).sort((a,b)=>(c[a]||0)-(c[b]||0) || ids.indexOf(a)-ids.indexOf(b));
-    const k=inn.length, g=k>1?Math.min(700, 2600/(k-1)):0, steps=[];
-    inn.forEach((id,i)=>{ const at = i<k-1 ? 1600+i*g : (k>1 ? 1600+(k-2)*g+1500 : 1600);
-      steps.push([at, q=>{ plates[id].classList.remove('on'); if(q) this.sfx('lightoff'); }]); });
-    const last = k>1 ? 1600+(k-2)*g+1500 : 1600;
-    steps.push([last+1300, q=>{ if(plates[sab]){ plates[sab].classList.add('sab'); plates[sab].append(h('em',{class:'lsab'},'贋作師')); }
-      head.textContent=`贋作師は、${pname(this.room,sab)}さんでした`; if(q) this.sfx('hit'); }]);
-    return {box, steps};
+    const plan=lightsPlan(inn.length), steps=[];
+    inn.forEach((id,i)=>{ steps.push([plan.at[i], q=>{ plates[id].classList.remove('on'); if(q) this.sfx('lightoff'); }]); });
+    steps.push([plan.label, q=>{ if(plates[sab]){ plates[sab].classList.add('sab'); plates[sab].append(h('em',{class:'lsab'},'贋作師')); }
+      head.replaceChildren(...phr('贋作師は、',`${pname(this.room,sab)}さん`,'でした')); if(q) this.sfx('hit'); }]);
+    return {box, steps, end:plan.end};
   },
 
   /* 表彰式：その日の記録から4つの賞。展示室の壁に、賞状を1枚ずつ掛ける */
@@ -3397,10 +3454,10 @@ Object.assign(TVView.prototype, {
       [SPOT.awards.wall,'awall', ...cards],
     ]});
     const steps=[];
-    cards.forEach((el,i)=>{ const fin=i===cards.length-1, at=1000+i*2800, has=aw[i].winners.length>0;
+    cards.forEach((el,i)=>{ const fin=i===cards.length-1, at=2200+i*3600, has=aw[i].winners.length>0;
       steps.push([at, q=>{ el.classList.add('show'); if(q) this.sfx('knock'); }]);
-      steps.push([at+(fin?1800:1000), q=>{ el.classList.add('named'); if(q && has) this.sfx(fin?'hit':'join'); }]);
-      if(fin) steps.push([at+2300, q=>{ if(q) this.sfx('applause'); }]); });
+      steps.push([at+(fin?2600:1600), q=>{ el.classList.add('named'); if(q && has) this.sfx(fin?'hit':'join'); }]);
+      if(fin) steps.push([at+3100, q=>{ if(q) this.sfx('applause'); }]); });
     const el=this.ctx.now()-s.awardsAt;
     for(const [at,fn] of steps){ if(el>=at+300) fn(false); else setTimeout(()=>{ if(cards[0].isConnected) fn(true); }, Math.max(0,at-el)); }
   },
@@ -3492,9 +3549,17 @@ function fitBig(el, text){ const n=[...String(text)].length; el.style.fontSize =
 const HOST_LABEL = {roles:'伝言を始める', relay:'この手番を飛ばす', judge:'鑑定を締め切る', reveal:'話し合いへ', discuss:'指名へ', vote:'指名を締め切る', verdict:'次の回へ', awards:'次の回へ'};
 const OUTCOME_LABEL = {saboteur:'贋作師の勝ち', citizens:'画家たちの勝ち', draw:'引き分け'};
 function outcomeText(r){ return r.outcome==='saboteur' ? 'すり替えが通り、正体も見破られませんでした。' : r.outcome==='citizens' ? 'すり替えを防ぎ、正体も見破りました。' : r.shireiOK ? 'すり替えは通りましたが、正体は見破られました。' : 'すり替えは防ぎましたが、正体は見破れませんでした。'; }
-const LIGHTS_MS = 7600;   // 照明を落として贋作師を明かす時間（鑑定書の前）
-const VERDICT_MS = 9500 + LIGHTS_MS;
-const AWARDS_MS = 15500;  // テレビで最後の賞まで出たあとに、スマホにも一覧を出す   // テレビで勝敗の帯が出たあとに、スマホにも結果を出す
+/* 鑑定結果の段取り。前半は照明を落として贋作師を明かし（人数で長さが変わる）、後半は鑑定書に書き込む。
+   テレビ・スマホ・進行役で同じ計算を使う */
+function lightsPlan(k){   // k = 無実の人数
+  const g = k>1 ? Math.min(950, 3400/(k-1)) : 0, at=[];
+  for(let i=0;i<k-1;i++) at.push(2200+i*g);
+  const last = k>1 ? 2200+(k-2)*g+2200 : 2200; at.push(last);
+  const label = last+1700; return {at, label, end: label+2600};
+}
+const CERT_MS = 11500;   // 鑑定書を書き込み、判子を押すまで
+function verdictMs(room){ const s=(room&&room.state)||{}; const n=asArr(s.order).length; return lightsPlan(Math.max(1,n-1)).end + CERT_MS; }
+const AWARDS_MS = 19000;  // テレビで最後の賞まで出たあとに、スマホにも一覧を出す   // テレビで勝敗の帯が出たあとに、スマホにも結果を出す
 
 function renderQR(el, text){
   const draw=()=>{ try{ const q=qrcode(0,'M'); q.addData(text); q.make(); el.innerHTML=q.createSvgTag({cellSize:4,margin:0,scalable:true}); }catch(e){ el.textContent='QRを表示できません'; } };
@@ -3518,15 +3583,15 @@ function logLines(room){
 /* 展覧会の再生の段取り。絵ごとの線の量から、1枚の長さを決める。
    線を引く速さはそろえ（描いた人の手の速さに近く見せる）、短い絵は早めに次へ、長い絵は少し長く見せる。
    長すぎる絵だけ、上限の中に収まるよう速く再生する。テレビ・スマホ・進行役で同じ計算を使う */
-const REVEAL_INTRO=3500, REVEAL_OPEN=900;
+const REVEAL_INTRO=5200, REVEAL_OPEN=1200;   // 幕が開くまでの時間を見込む
 function inkPts(d){ let n=0; for(const st of strokesOf(d)) if(st.w!=='e') n+=st.p.length/2; return n; }
 function revealPlan(room){
   const s=room.state||{}, st=settingsOf(room), k=(st.frameSecs||3)/3, d=asArr(room.drawings);
-  const fr=[{start:REVEAL_INTRO, len:Math.round(2600*k), draw:0}];
+  const fr=[{start:REVEAL_INTRO, len:Math.round(3400*k), draw:0}];
   let t=REVEAL_INTRO+fr[0].len;
   asArr(s.order).forEach((id,i)=>{ const pts=inkPts(d[i]);
     const draw=Math.round(Math.max(700, Math.min(3200, pts*3.2))*k);   // 1秒に約300点。0.7秒〜3.2秒に収める
-    const len=REVEAL_OPEN+draw+Math.round(1200*k); fr.push({start:t, len, draw}); t+=len; });
+    const len=REVEAL_OPEN+draw+Math.round(1700*k); fr.push({start:t, len, draw}); t+=len; });
   return {frames:fr, end:t};
 }
 function revealPos(plan, t){
@@ -3608,10 +3673,10 @@ class PhoneView {
     const pimg = (typeof LINEART!=='undefined') && LINEART['p_'+art];
     const where = {hall:'受付', atelier:'アトリエ', lab:'鑑定所', gallery:'展示室', cert:'鑑定室', awards:'表彰の間'}[art];
     const el=h('div',{class:'phone','data-room':room,'data-art':art},
-      h('div',{class:'ph'}, h('span',{class:'ttl'},'にせもの展覧会'), h('span',{class:'me'}, soundBtn('snd'), homeBtn('snd', ()=>this.leave()))),
+      h('div',{class:'ph'}, h('span',{class:'ttl'},'にせもの展覧会'), h('span',{class:'me'}, ...(this._hb||(this._hb=[soundBtn('snd'), homeBtn('snd', ()=>this.leave())])))),
       h('div',{class:'phwho'}, h('b',{},where), h('span',{},`${pname(this.room,this.me)}さん`), h('span',{},`部屋 ${this.ctx.code}`),
         // 進行役のスマホ（BGMを流す端末）だけ、音量の段階を出す。見出しの行には収まらないので、この行の右に置く
-        this.ctx.engine ? h('span',{class:'vols'}, sfxBtn('snd'), bgmBtn('snd')) : null),
+        this.ctx.engine ? h('span',{class:'vols'}, ...(this._vb||(this._vb=[sfxBtn('snd'), bgmBtn('snd')]))) : null),
       ...kids);
     if(this.ctx.engine){ const hb=this.hostBar(s); if(hb) el.append(hb); }
     if(pimg) el.append(h('img',{class:'lineart',src:pimg,alt:''}));
@@ -3657,12 +3722,12 @@ class PhoneView {
   }
   b_lobby(){
     if(this.ctx.engine){ // スマホだけのときのホスト
-      this.page(this.sharedView(), (this.cpuSlot=h('div',{class:'cpuslot'})), guideBtn('onphone'));
+      this.page(this.sharedView(), (this.cpuSlot=h('div',{class:'cpuslot'})), guideBtn('onphone'), fsRow());
       return;
     }
     this.list=h('ul',{class:'plist'}); const card=this.pcard('受付が済みました','', L('全員がそろうまで待ってください。'+(this.tvMode()?'|進行はテレビに出ます。':'')));
     const sb=this.startBtn('この人数で始める');
-    this.page(card, h('div',{class:'kicker',style:'margin-bottom:.5em'},'参加者'), this.list, sb, guideBtn('onphone'), h('div',{class:'grow'}));
+    this.page(card, h('div',{class:'kicker',style:'margin-bottom:.5em'},'参加者'), this.list, sb, guideBtn('onphone'), fsRow(), h('div',{class:'grow'}));
     this.upd=()=>{ sb.upd(); card.querySelector('.pbig').textContent=`${plist(this.room).length}人がそろっています`; this.list.replaceChildren(...plist(this.room).map((p,i)=>h('li',{}, h('span',{class:'no'},i+1), h('span',{class:'nm'},p.name+(p.id===this.me?'（あなた）':''))))); };
   }
   roleCard(pr){
@@ -3769,7 +3834,7 @@ class PhoneView {
     const sb=this.startBtn('次の回を始める'); res.append(sb); this.upd=()=>sb.upd();
     res.append(h('div',{class:'awgo'}, h('button',{class:'btn wide',onclick:ev=>{ ev.target.disabled=true; ev.target.textContent='表彰式を始めています…'; this.ctx.db.set('req',{a:'awards', round:s.round||0, by:this.me, t:this.ctx.now()}); }},'表彰式へ進む'),
       h('p',{class:'muted'},'ここまでの記録で4つの賞を贈ります。表彰のあとも、続けて遊べます。')));
-    const left=Math.max(0, VERDICT_MS-(this.ctx.now()-s.verdictAt));
+    const left=Math.max(0, verdictMs(this.room)-(this.ctx.now()-s.verdictAt));
     if(!this.tvMode()){ this.page(this.sharedView(), res, h('div',{class:'grow'})); }
     else { const wait=this.pcard('いまは','鑑定結果',L('テレビを見てください。|結果が出たら、ここにも表示します。')); this.page(wait, res, h('div',{class:'grow'})); setTimeout(()=>wait.classList.add('hidden'), left); }
     setTimeout(()=>res.classList.remove('hidden'), left);
@@ -4005,7 +4070,8 @@ function askName(label, note){
   });
 }
 function fail(msg){ APP.innerHTML=''; APP.append(h('div',{class:'entrybg'}, h('div',{class:'entry fail'}, h('div',{class:'kicker'},'お知らせ'), h('h1',{style:'font-size:34px'},'にせもの展覧会'), h('p',{class:'lead',style:'margin:1em 0 1.6em'},msg), h('a',{class:'btn',href:location.pathname},'入口へ')))); }
-function loadSettings(){ try{ return {...DEFAULTS, ...JSON.parse(localStorage.getItem('dengon_settings')||'{}')}; }catch(e){ return {...DEFAULTS}; } }
+// 鑑定の時間は初期値を15秒から25秒に延ばした。前の初期値のまま保存されている設定は、新しい初期値に置き換える
+function loadSettings(){ try{ const v={...DEFAULTS, ...JSON.parse(localStorage.getItem('dengon_settings')||'{}')}; if(v.judgeSecs===15 && !localStorage.getItem('dengon_judge25')){ v.judgeSecs=DEFAULTS.judgeSecs; } try{ localStorage.setItem('dengon_judge25','1'); }catch(e){} return v; }catch(e){ return {...DEFAULTS}; } }
 function persistSettings(r){ try{ const s=r&&r.state&&r.state.settings; if(s) localStorage.setItem('dengon_settings', JSON.stringify(s)); }catch(e){} }
 
 /* ---------- 試験モード ---------- */
@@ -4077,7 +4143,7 @@ function startDemo(){
     h('header',{class:'dbar'},
       h('div',{class:'dttl'}, h('b',{},'演出サンプル'), h('span',{},'ボタンを押すと、その場面の頭から本番と同じ画面と音で流れます')),
       h('nav',{class:'dnav'}, ...btns),
-      h('div',{class:'dsnd'}, soundBtn('dsb'), sfxBtn('dsb'), bgmBtn('dsb'), homeBtn('dsb'))),
+      h('div',{class:'dsnd'}, soundBtn('dsb'), sfxBtn('dsb'), bgmBtn('dsb'), fsBtn('dsb'), homeBtn('dsb'))),
     h('div',{class:'dstage'}, tvbox)));
   const tv=new TVView(tvbox,{db, engine:null, code:'DEMO', now:()=>db.now(), joinUrl:baseUrl+'?join=DEMO', minP:3, mode:'tv'});
   db.on('', r=>tv.render(r));
