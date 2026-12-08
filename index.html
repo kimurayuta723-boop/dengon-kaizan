@@ -2269,6 +2269,34 @@ canvas.pad,.viewbox canvas,.viewbox .odai{max-width:100%;height:auto!important;a
 .tv.line .lights .lhd b .ph{display:inline-block;max-width:100%}
 .shared .tv.line .lights .lrow{grid-template-columns:repeat(auto-fill,minmax(80px,1fr))}
 .shared .tv.line .lp .lsab{letter-spacing:.2em;font-size:.95em;padding:.35em .45em .35em .65em}
+/* 遊び方の「たとえば」：伝言の流れを縦の線でつなぐ。贋作師の番だけ朱の線 */
+.gex-h{margin:0 0 .6em;font-size:.9em;color:var(--sub)}
+.gex{list-style:none;margin:0;padding:0 0 0 2px}
+.gex li{position:relative;display:grid;grid-template-columns:7.5em 1fr;column-gap:14px;padding:10px 0 10px 16px;border-left:1px solid var(--ink)}
+.gex li::before{content:"";position:absolute;left:-4px;top:17px;width:7px;height:7px;background:var(--paper);border:1px solid var(--ink);border-radius:50%}
+.gex li span{grid-row:span 2;font-size:.82em;letter-spacing:.06em;color:var(--sub);padding-top:.15em}
+.gex li b{font-weight:700;font-size:.98em;line-height:1.6}
+.gex li small{font-size:.82em;color:var(--sub);line-height:1.6}
+.gex li.sabo{border-left:3px solid var(--fake);padding-left:15px}
+.gex li.sabo::before{left:-5px;border-color:var(--fake)}
+.gex li.sabo span,.gex li.sabo b{color:var(--fake)}
+.gex li.last{border-left-style:dashed}
+@media (max-width:420px){ .gex li{grid-template-columns:1fr} .gex li span{grid-row:auto} }
+/* 役カードの「すること」 */
+.hold .inner ol.todo{margin:.7em auto .5em;padding:0;list-style:none;counter-reset:td;text-align:left;display:inline-block;max-width:100%}
+.hold .inner ol.todo li{counter-increment:td;position:relative;padding:.25em 0 .25em 1.9em;line-height:1.7;font-size:.96em}
+.hold .inner ol.todo li::before{content:counter(td);position:absolute;left:0;top:.38em;width:1.3em;height:1.3em;border:1px solid currentColor;border-radius:50%;font-family:NumSerif,var(--serif);font-size:.82em;line-height:1.25;text-align:center;font-variant-numeric:tabular-nums}
+/* 描く画面：見出しが2行でも、残り秒数は見出しの中央にそろえる。依頼の題の札は画板と同じ幅 */
+.phone .padwrap .padtop{align-items:center}
+.phone .padwrap .hold.remind{width:100%;box-sizing:border-box;display:flex;align-items:center;justify-content:center}
+/* スマホだけのとき：絵の札の文字を読める大きさに */
+.shared .tv.line .hang figcaption b{font-size:1.02em}
+.shared .tv.line .hang figcaption span{font-size:.8em}
+/* 遊び方の長い文は、文節で折り返すと行末が大きくそろわなくなるため、ふつうの日本語の折り返しにする（見出しと短い札は文節のまま） */
+.guide .glead,.guide p,.guide dd,.guide .grole p,.guide .gflow p,.guide .gex small{word-break:normal;text-wrap:wrap;line-break:strict;text-align:justify}
+.guide .gex-h,.guide .gex small{text-align:left}
+/* 勝ち負け：贋作師の勝ちは贋作師の色（朱）。藍は案内と正解の色なので使わない */
+.gwin dt:first-of-type{color:var(--fake)}
 /*POLISH_END*/
 </style>
 </head>
@@ -2946,8 +2974,8 @@ class TVView {
       this.list,
       h('div',{class:'startrow'}, this.startBtn, this.startNote, ctx.engine && !ctx.compact ? this.settingsBox() : null),
       h('div',{class:'rolekey'},
-        h('div',{}, roleIcon('citizen'), h('b',{},'画家'), h('span',{},L('前の人の絵を、|記憶で描き直す'))),
-        h('div',{}, roleIcon('saboteur'), h('b',{},'贋作師'), h('span',{},L('ひとりだけ。|最後の絵をこっそりすり替える'))),
+        h('div',{}, roleIcon('citizen'), h('b',{},'画家'), h('span',{},L('前の人の絵を見て、|お題を予想して描く'))),
+        h('div',{}, roleIcon('saboteur'), h('b',{},'贋作師'), h('span',{},L('ひとりだけ。|絵を依頼の題へ、|ばれないように近づける'))),
         h('div',{}, roleIcon('judge'), h('b',{},'鑑定士'), h('span',{},L('描かずに、|最後の絵だけを見て当てる')))),
       ctx.engine && ctx.compact ? this.settingsBox() : null);
   }
@@ -3255,8 +3283,8 @@ Object.assign(TVView.prototype, {
     this.startBtn = ctx.engine ? h('button',{class:'btn primary big',onclick:()=>ctx.engine.startRound()},'この人数で始める') : null;
     this.startNote=h('p',{class:'note'});
     const roles=h('div',{class:'lroles'},
-      h('div',{}, roleIcon('citizen'), h('b',{},'画家'), h('span',{},...L('前の人の絵を、|記憶で描き直す'))),
-      h('div',{}, roleIcon('saboteur'), h('b',{},'贋作師'), h('span',{},...L('ひとりだけ。|最後の絵をすり替える'))),
+      h('div',{}, roleIcon('citizen'), h('b',{},'画家'), h('span',{},...L('前の人の絵を見て、|お題を予想して描く'))),
+      h('div',{}, roleIcon('saboteur'), h('b',{},'贋作師'), h('span',{},...L('ひとりだけ。|絵を依頼の題へ、|ばれないように近づける'))),
       h('div',{}, roleIcon('judge'), h('b',{},'鑑定士'), h('span',{},...L('描かずに、|最後の絵だけを見て当てる'))));
     this.scene({room:'hall', title:'受付中', sub:'5人から8人で遊べます', noRoom:true, hudR:roles, spots:[
       [SPOT.hall.panel,'board', h('div',{class:'bhead'}, h('span',{},'本日の出展者'), this.count), this.list],
@@ -3289,7 +3317,7 @@ Object.assign(TVView.prototype, {
     const num = s.sub==='ready'
       ? clock(h('b',{class:'count'}), s.endsAt, this.ctx.now, {onTick:sec=>{ const e=this.box.querySelector('.cv .count'); if(e){ e.classList.remove('pop'); void e.offsetWidth; e.classList.add('pop'); } if(sec>0) this.sfx('tick', sec<=1); }})
       : h('b',{}, String(s.step+1).padStart(2,'0'));
-    const status = s.sub==='ready' ? 'まもなく制作' : s.sub==='view' ? (s.step===0?'お題を見ています':'前の絵を見ています') : '制作中';
+    const status = s.sub==='ready' ? 'まもなく制作' : s.sub==='view' ? (s.step===0?'お題を見ています':'前の絵から予想中') : '制作中';
     this.scene({room:'atelier', title, sub:`第${s.step+1}作／全${s.order.length}作`, gauge: gtotal?{ends:s.endsAt,total:gtotal}:null, clock:clockEl, spots:[
       [SPOT.atelier.canvas,'cv '+(s.sub||''), num, h('div',{class:'cst'}, status), this.ticks],
       [[36,66.2,26,9.5],'caption', h('div',{class:'ck'},'いま描いているのは'), h('div',{class:'cwho'}, `${pname(this.room,cur)}さん`)],
@@ -3477,13 +3505,21 @@ function showGuide(){
       h('p',{class:'glead'},'5〜8人で遊ぶ、お絵描きの伝言ゲームです。描く人の中にひとりだけ、絵をこっそり別の言葉へすり替える「贋作師」がまぎれています。1回はおよそ10分です。'),
       h('section',{}, h('h3',{},'3つの役'),
         h('div',{class:'groles'},
-          role('citizen','画家','前の人の絵を数秒だけ見て、記憶で描き直します。最初の人は、お題の言葉を見て描きます。'),
-          role('saboteur','贋作師','画家の中にひとり。スマホに「依頼の題」が出ます。気づかれないよう、絵を少しずつ依頼の題へ寄せます。'),
+          role('citizen','画家','前の人の絵を見て、元のお題を予想します。予想したお題を、次の人に伝わるように描きます。前の絵をなぞる必要はありません。最初の人だけは、お題の言葉を見て描きます。'),
+          role('saboteur','贋作師','画家の中にひとりだけ。あなたのスマホにだけ「依頼の題」が出ます。自分の番で、前の人の絵を依頼の題に近づけて描きます。ふつうの画家のふりをして、ばれない程度に少しだけ変えるのがこつです。最後に鑑定士が依頼の題を選べば、すり替え成功です。'),
           role('judge','鑑定士','絵は描きません。最後の絵だけを見て、4つの言葉からお題を当てます。画家の側です。'))),
+      h('section',{}, h('h3',{},'たとえば'),
+        h('p',{class:'gex-h'},'お題「ネコ」、贋作師への依頼の題「トラ」のとき'),
+        h('ol',{class:'gex'},
+          h('li',{}, h('span',{},'1番目・画家'), h('b',{},'ネコを描く'), h('small',{},'お題の言葉を見て描く')),
+          h('li',{}, h('span',{},'2番目・画家'), h('b',{},'「ネコかな」と予想して描く'), h('small',{},'前の絵から予想する')),
+          h('li',{class:'sabo'}, h('span',{},'3番目・贋作師'), h('b',{},'しまを足して、トラに近づける'), h('small',{},'ばれない程度に少しだけ')),
+          h('li',{}, h('span',{},'4番目・画家'), h('b',{},'「トラかな」と予想して描く'), h('small',{},'だまされて、トラが伝わる')),
+          h('li',{class:'last'}, h('span',{},'鑑定士'), h('b',{},'「トラ」を選ぶ'), h('small',{},'すり替え成功。あとは話し合いで贋作師を探す')))),
       h('section',{}, h('h3',{},'1回の流れ'),
         h('ol',{class:'gflow'},
           step('1','受付','役を確かめる','スマホの画面を長押しすると、自分の役が出ます。周りに見られないようにしてください。'),
-          step('2','アトリエ','順番に描く',`前の人の絵が${st.viewSecs}秒だけ出ます。消えたら、記憶で${st.drawSecs}秒のうちに描き直します。`),
+          step('2','アトリエ','順番に描く',`前の人の絵が${st.viewSecs}秒だけ出ます。消えたら、画家は元のお題を予想して、贋作師は依頼の題へ近づけて、${st.drawSecs}秒のうちに描きます。`),
           step('3','鑑定所','鑑定士が当てる',`最後の絵を見て、4つの言葉から${st.judgeSecs}秒で選びます。4つの中には、お題と依頼の題が入っています。`),
           step('4','展示室','絵を並べて話し合う',`お題から順に、全員の絵をテレビで見ます。そのあと${st.discussSecs/60}分ほど話し合い、決まった人からスマホで贋作師を指名します。`),
           step('5','鑑定室','結果を見る','鑑定書で、贋作師・すり替えの成否・指名の数が明かされます。'))),
@@ -3528,7 +3564,8 @@ function phraseSplit(s){
 }
 function wrapText(node){
   const s=node.nodeValue; if(!s || s.length<6 || !JP.test(s)) return;
-  const p=node.parentNode; if(!p || p.nodeName==='NOBR' || (p.closest && p.closest('textarea,input,script,style,svg,canvas,.nowrap'))) return;
+  const p=node.parentNode; if(!p || p.nodeName==='NOBR' || (p.closest && p.closest('textarea,input,script,style,svg,canvas,.nowrap,.guide p,.guide dd'))) return;
+  /* 遊び方の長い文は文節で区切らず、ふつうに折り返す */
   const d=getComputedStyle(p).display; if(d.includes('flex')||d.includes('grid')) return;   // 並べる箱の中では、文字の塊を分けない
   const parts=phraseSplit(s); if(parts.length<2) return;
   const f=document.createDocumentFragment();
@@ -3733,8 +3770,8 @@ class PhoneView {
   roleCard(pr){
     const s=this.room.state; let inner;
     if(pr.role==='judge') inner=[roleArt('judge'), h('div',{class:'kicker'},'あなたの役'), h('div',{class:'role'},'鑑定士'), h('p',{},...L('あなたは絵を描きません。|最後の絵だけを見て、|4つの言葉から何の絵かを当てます。'))];
-    else if(pr.role==='saboteur') inner=[roleArt('saboteur','sabo'), h('div',{class:'kicker'},'あなたの役'), h('div',{class:'role sabo'},'贋作師'), h('p',{style:'margin:.6em 0 .2em'},'依頼の題'), h('div',{class:'secretword'},pr.shirei), h('p',{},L(`最後の絵が「${pr.shirei}」に見えるよう、|あなたの番で、こっそり絵をすり替えてください。|描く順番は${pr.pos+1}番目です。`))];
-    else inner=[roleArt('citizen'), h('div',{class:'kicker'},'あなたの役'), h('div',{class:'role'},'画家'), h('p',{}, pr.pos===0 ? 'あなたは1番目です。最初にお題の言葉を見て描きます。見たものを、そのまま伝えてください。' : L(`描く順番は${pr.pos+1}番目です。|前の人の絵を見て、記憶で描き直してください。`))];
+    else if(pr.role==='saboteur') inner=[roleArt('saboteur','sabo'), h('div',{class:'kicker'},'あなたの役'), h('div',{class:'role sabo'},'贋作師'), h('p',{style:'margin:.6em 0 .2em'},'依頼の題（あなたにだけ出ています）'), h('div',{class:'secretword'},pr.shirei), h('ol',{class:'todo'}, h('li',{},...L(`描く順番は${pr.pos+1}番目です。`)), h('li',{},...L(pr.pos===0?`最初にお題の言葉が出ます。|それを「${pr.shirei}」に|近づけて描きます。`:`前の人の絵を、|「${pr.shirei}」に近づけて描きます。`)), h('li',{},...L('ふつうの画家のふりをして、|ばれない程度に少しだけ。'))), h('p',{class:'muted',style:'font-size:.88em'},L(`最後に鑑定士が「${pr.shirei}」を選べば、すり替え成功。|大きく変えると、話し合いで見破られます。`))];
+    else inner=[roleArt('citizen'), h('div',{class:'kicker'},'あなたの役'), h('div',{class:'role'},'画家'), pr.pos===0 ? h('ol',{class:'todo'}, h('li',{},'あなたは1番目です。'), h('li',{},...L('最初にお題の言葉が出ます。')), h('li',{},...L('次の人に伝わるように、|お題を描きます。'))) : h('ol',{class:'todo'}, h('li',{},`描く順番は${pr.pos+1}番目です。`), h('li',{},...L('前の人の絵を見て、|元のお題を予想します。')), h('li',{},...L('予想したお題を、|次の人に伝わるように描きます。'))), pr.pos===0?null:h('p',{class:'muted',style:'font-size:.88em'},L('前の絵をなぞる必要はありません。|中に贋作師がまぎれているので、|変な絵でも元のお題を考えて。'))];
     const card=h('div',{class:'hold'}, h('div',{class:'cover'},'ここを長押しすると、役が出ます'), h('div',{class:'inner'},inner));
     const on=e=>{ e.preventDefault(); card.classList.add('on'); }, off=()=>card.classList.remove('on');
     card.addEventListener('pointerdown',on); card.addEventListener('pointerup',off); card.addEventListener('pointerleave',off); card.addEventListener('pointercancel',off); card.addEventListener('contextmenu',e=>e.preventDefault());
@@ -3748,7 +3785,7 @@ class PhoneView {
   }
   b_relay(s, pr){
     const mine = s.order[s.step]===this.me;
-    if(mine && s.sub==='ready'){ this.buzz([80,60,80]); if(!this.ctx.cpu) flashTurn(); this.sfx('myturn'); return this.page(h('h2',{},'まもなくあなたの番です'), h('p',{}, s.step===0?'最初にお題の言葉が出ます。':L('前の人の絵が数秒だけ出ます。|よく見て覚えてください。')), pr.role==='saboteur'?this.reminder(pr):null, h('div',{class:'grow'})); }
+    if(mine && s.sub==='ready'){ this.buzz([80,60,80]); if(!this.ctx.cpu) flashTurn(); this.sfx('myturn'); return this.page(h('h2',{},'まもなくあなたの番です'), h('p',{}, s.step===0?(pr.role==='saboteur'?L('最初にお題の言葉が出ます。|依頼の題へどう近づけるか、|考えながら見てください。'):'最初にお題の言葉が出ます。'):(pr.role==='saboteur'?L('前の人の絵が数秒だけ出ます。|依頼の題へどう近づけるか、|考えながら見てください。'):L('前の人の絵が数秒だけ出ます。|元のお題は何か、|予想しながら見てください。'))), pr.role==='saboteur'?this.reminder(pr):null, h('div',{class:'grow'})); }
     if(mine && s.sub==='view') return this.b_view(s, pr);
     if(mine && s.sub==='draw') return this.b_draw(s, pr);
     const pos = s.order.indexOf(this.me);
@@ -3766,7 +3803,7 @@ class PhoneView {
     let body;
     if(s.step===0) body=h('div',{class:'odai',style:`width:${size}px;height:${size}px`}, pr.odai||'');
     else { body=h('canvas',{style:`width:${size}px;height:${size}px`}); requestAnimationFrame(()=>drawStrokes(body, strokesOf(asArr(this.room.drawings)[s.step-1]))); }
-    this.page(h('div',{class:'padtop'}, h('h2',{style:'margin:0'}, s.step===0?'お題':'前の人の絵'), cd), h('div',{class:'viewbox'}, body), h('p',{class:'muted',style:'margin-top:.8em'},'まもなく消えます。覚えてください。'));
+    this.page(h('div',{class:'padtop'}, h('h2',{style:'margin:0'}, s.step===0?'お題':'前の人の絵'), cd), h('div',{class:'viewbox'}, body), h('p',{class:'muted',style:'margin-top:.8em'},pr.role==='saboteur'?L('まもなく消えます。|依頼の題へどう近づけるか、|考えてください。'):s.step===0?'まもなく消えます。覚えてください。':L('まもなく消えます。|元のお題は何か、予想してください。')));
   }
   b_draw(s, pr){
     const size=this.padSize(), cd=h('span',{class:'cd'});
@@ -3788,7 +3825,7 @@ class PhoneView {
     clock(cd, s.endsAt, now, {onTick:(sec)=>{ if(sec<=0 && !submitted) submit(false); else if(sec>0 && sec<=5){ this.sfx('tick', sec<=3); if(sec<=3) this.buzz(30); } }});
     const btn=h('button',{class:'btn primary wide',style:'margin-top:10px',onclick:()=>submit(true)},'これで完成');
     this.page(h('div',{class:'padwrap'},
-      h('div',{class:'padtop'}, h('div',{}, h('b',{class:'serif',style:'font-size:1.2em;letter-spacing:.1em'},'描いてください'), pr.role==='saboteur'?h('div',{class:'muted',style:'font-size:.8em'},'依頼の題は、下を長押しすると出ます'):null), cd),
+      h('div',{class:'padtop'}, h('div',{}, h('b',{class:'serif',style:'font-size:1.2em;letter-spacing:.1em'}, pr.role==='saboteur'?'依頼の題へ近づけて描く':s.step===0?'お題を描く':'予想したお題を描く'), h('div',{class:'muted',style:'font-size:.8em'}, pr.role==='saboteur'?'ばれない程度に。依頼の題は下を長押し':'次の人に伝わるように')), cd),
       drawBoard(pad), pr.role==='saboteur'?this.reminder(pr):null, btn));
     save(false); db.set('live',{pid:me, step, n:0});
     this.autoDraw = ()=>{ for(let i=0;i<3+rnd(4);i++){ const p=[]; let x=200+rnd(600), y=200+rnd(600); for(let j=0;j<12;j++){ x+=rnd(80)-40; y+=rnd(80)-40; p.push(Math.max(0,Math.min(1000,x)),Math.max(0,Math.min(1000,y))); } pad.strokes.push({w:Math.random()<.2?'T':'t', p}); } pad.redraw(); if(stats.first==null){stats.first=800+rnd(4000); log('first',stats.first);} if(Math.random()<.3){stats.erase++; log('erase',stats.erase);} db.set('live',{pid:me, step, n:pad.strokes.length}); setTimeout(()=>submit(true), 400); };
