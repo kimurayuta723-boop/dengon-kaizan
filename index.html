@@ -1231,7 +1231,7 @@ canvas.pad,.viewbox canvas,.viewbox .odai{max-width:100%;height:auto!important;a
    文字：見出しと名前は明朝（美術館の作品札・壁面の解説の書体）、案内は角ゴシック。
    色：絵の具の3色（朱・藍・黄土）を回ごとに1色だけ、「今の番」「残り時間」「結果」の合図に使う。 */
 :root{
-  --paper:#f6f3ec; --paper2:#fffdf8; --ink:#1c1a17; --sub:#77716a; --hair:rgba(28,26,23,.22);
+  --paper:#f6f3ec; --paper2:#fffdf8; --ink:#1c1a17; --sub:#6b655d; --hair:rgba(28,26,23,.22);
   --serif:"NumSerif","Noto Serif JP","Noto Serif CJK JP","Hiragino Mincho ProN","Yu Mincho",serif;
   --sansj:"Noto Sans JP","Noto Sans CJK JP","Hiragino Sans","Yu Gothic UI",sans-serif;
   --acc:#27466f; --acc-ink:#ffffff;
@@ -1432,7 +1432,7 @@ canvas.pad,.viewbox canvas,.viewbox .odai{max-width:100%;height:auto!important;a
 .cut .cutt{font-family:var(--serif)!important;font-weight:900;letter-spacing:.14em;border-bottom:6px solid var(--acc);display:inline-block;padding-bottom:.1em}
 
 /* ---------- スマホ ---------- */
-.phone,.phone[data-room]{background:var(--paper)!important;color:var(--ink)!important;--ink:#1c1a17;--sub:#77716a;--line:rgba(28,26,23,.22);--line2:rgba(28,26,23,.1);--white:#fffdf8}
+.phone,.phone[data-room]{background:var(--paper)!important;color:var(--ink)!important;--ink:#1c1a17;--sub:#6b655d;--line:rgba(28,26,23,.22);--line2:rgba(28,26,23,.1);--white:#fffdf8}
 .phone > .roomart{display:none}
 .phone > .lineart{position:fixed;z-index:0;left:50%;bottom:0;transform:translateX(-50%);width:min(100%,480px);height:auto;mix-blend-mode:multiply;opacity:.38;pointer-events:none}
 .harness .phone > .lineart{position:absolute}
@@ -1480,7 +1480,7 @@ canvas.pad,.viewbox canvas,.viewbox .odai{max-width:100%;height:auto!important;a
 .entry .btn{font-family:var(--serif);letter-spacing:.14em}
 
 /* スマホだけで遊ぶときの共有画面：紙と墨にそろえる */
-.shared .tv.paperc,.shared .tv.lab.paperc{--ink:#1c1a17;--sub:#77716a;--line:rgba(28,26,23,.22);--line2:rgba(28,26,23,.1);--white:#fffdf8;--paper:#f6f3ec;background:transparent;color:var(--ink)}
+.shared .tv.paperc,.shared .tv.lab.paperc{--ink:#1c1a17;--sub:#6b655d;--line:rgba(28,26,23,.22);--line2:rgba(28,26,23,.1);--white:#fffdf8;--paper:#f6f3ec;background:transparent;color:var(--ink)}
 .shared .tv.paperc .poster{background:var(--paper2)!important;color:var(--ink)!important;border:1.5px solid var(--ink);border-left:6px solid var(--acc)}
 .shared .tv.paperc .poster *{color:inherit}
 .shared .tv.paperc .poster .phase,.shared .tv.paperc .poster .pname,.shared .tv.paperc h2{font-family:var(--serif);font-weight:800;letter-spacing:.08em}
@@ -1622,7 +1622,7 @@ canvas.pad,.viewbox canvas,.viewbox .odai{max-width:100%;height:auto!important;a
 .startspot .srow{display:flex;align-items:center;gap:2em}
 .guidebtn.ontv{font-size:.9em}
 .guide{position:fixed;inset:0;z-index:200;background:rgba(28,26,23,.28);display:flex;justify-content:center;align-items:flex-start;overflow:auto;padding:4vh 16px;font-family:var(--sansj);color:var(--ink);
-  --paper:#f6f3ec;--paper2:#fffdf8;--ink:#1c1a17;--sub:#77716a;--hair:rgba(28,26,23,.22)}
+  --paper:#f6f3ec;--paper2:#fffdf8;--ink:#1c1a17;--sub:#6b655d;--hair:rgba(28,26,23,.22)}
 .gin{width:100%;max-width:880px;background:var(--paper);border:1px solid var(--ink);outline:1px solid var(--ink);outline-offset:-8px;padding:40px clamp(22px,5vw,56px) 36px;letter-spacing:.04em;line-height:1.8}
 .ghead{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;border-bottom:1px solid var(--ink);padding-bottom:14px}
 .ghead .gk{font-size:.8em;letter-spacing:.3em;color:var(--sub);padding-left:.7em;border-left:3px solid var(--acc)}
@@ -2203,11 +2203,30 @@ canvas.pad,.viewbox canvas,.viewbox .odai{max-width:100%;height:auto!important;a
 .phone .hold .role.sabo,.phone .hold .secretword,.phone .secretword{color:var(--fake)!important}
 .phone .board{padding-top:30px}
 .phone .board .clip{top:-14px;width:96px}
+/* 描く画面の「依頼の題」（贋作師だけ）：二重枠をやめ、朱の細い帯を付けた控えめな札にする */
+.phone .hold.remind{outline:none!important;border:1px solid var(--ink)!important;border-left:3px solid var(--fake)!important;background:var(--paper2);margin:12px 0 0!important;min-height:3.4em!important}
+.phone .hold.remind::before{display:none}
+.phone .hold.remind .cover{font-size:.86em!important;letter-spacing:.1em}
+.nmfit{white-space:nowrap}
+.nmwrap{overflow-wrap:anywhere;word-break:break-all;line-height:1.25;text-wrap:balance}
+
+/* ===== スマホの操作の制御 ===== */
+/* 長押しで役を見る札：文字の選択や「コピー」の吹き出しが出ないようにする */
+.phone .hold,.phone .hold *{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+/* ボタンや札の素早い2回押しで画面が拡大されないようにする */
+.btn,.phone .hold,.phone .tools button,.cpubtn,button{touch-action:manipulation}
+/* 描く紙：指でなぞっても画面がスクロール・拡大しない */
+.phone .board,.phone .board *{touch-action:none;-webkit-user-select:none;user-select:none}
+/* 画像を長押ししても保存の吹き出しを出さない */
+.phone img,.tv img{-webkit-touch-callout:none;-webkit-user-drag:none}
+/* 補助の文字の灰色：紙との明るさの差 約5:1（小さな文字の基準 4.5:1 を満たす） */
+.phone .phwho .vols{margin-left:auto;display:flex;gap:0}
+.phone .phwho .vols .snd{font-size:12px;padding:2px 0 2px 10px;margin-left:10px;border-left:1px solid var(--hair);background:none;border-top:none;border-right:none;border-bottom:none;color:var(--sub);letter-spacing:.04em}
 /*POLISH_END*/
 </style>
 </head>
 <body>
-<div id="app"><div class="boot" style="position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:#f6f3ec;color:#77716a;font:14px/1.6 'Noto Sans JP','Hiragino Sans',sans-serif;letter-spacing:.2em"><img src="data:image/webp;base64,UklGRpIIAABXRUJQVlA4IIYIAAAwOACdASoEAQQBPm02mEikIyKhIjDZqIANiWlu4XNBG/Ora1frPDHxm/APbnll9P+Kn8A/sP7R7o+2v+K8QLKDrrwAfT7/LfYB6j39f6AfVz0Tf0rzv8ID53/u/YA/hn89/1X+A/Hz6m/5/9lvS79Tejl6W/sh9GYXwHZZCgHZ7Uy6qpY5SEkoVHcc+G4BKFTDNY5RiNw5JQqYZrG44XPYr2EstnaUmPt6HKHkYrjpw5SEkkoIFMsLlEeipPn14M7AfhNbsWzfBm9CZW7WXf7uzhIOX/JqRNsilefUq+sn4maRykJHuV7U4mif5+NtKdaKBw5SEY7M+Dq/Gacryhe3fJqPDuUo39TqZk4ymGaw3DuUo39TqWufLHKQPSjrnRvQJld8MWg7WBoJDwNM1jkmmVXiYCjHtIzzcprxMXF1BsHkN7c4Sj48unHelCd3YHEYpvfJrK4hJQ++erPzArxiCmLtRUwzWNt0haA2j9zOxEIL6tF3nmT+mz5rZQF1NFTDNY22dngS01Ynua5Ea+SqvFmilmT8oUYVxJKFTCypdN05APBJsy65deNKYWm+HSR2WVUsKZa8kFAVHg1bxDElCphmscpCSUKjQAD+/37FDtPC7jhqR6mcND2ndI7/xxcaxxuKFrsjOUzNE95xPIDF64n5/tQ2lPL/Lju/CNveY7aFQFmxEkyAaHmODe/XRkHmqKCkxVEDXW8cGM2d3nrU6LAY0LPmMq++Gpukhk6fe+6Pd4iJ21MZTskqe5lNfkAPno4gwJ4J4rAMZq/dwH4oJD9n6fvP5X6FeUxgkvybji1/7ePH1giVuh/1QwAV32MZ5f6OoUThvPdt6qAmnzf/CV/WQxhThNh+UzplH/zrv0LPLmjKgYXXpNiO4vXBRzQUfIGezlLr6HA64N2H0mzfO9u/t1yuwg/FSmNNLcsOCN83CI5c/akXsmTfz1KjTYsd82vRg0SOXbVLcV5RGyuxdd6haJVUWwG/+Etn4E37H5Kn73LETlRb9U2//35R8BZoxccs7ccO4+bS2+5XVq4/fICDKhiDL2pcgV7FTNcmaMBoz9tQlC+AgPFAmfllD0rlEkOm3uwZt/845ERFGynkfEJpF7vPOAI5/+zrMbP1t/QZFSNpH5AzsVvlgKdpTX26SskGxnxUY9NZ3pksC1l4GBuYXOyx7e+/omp83Epaf+WlMDY8Q0kHMSaE4hnpHbs3qluISWGLh4OQf7x0z/TPysuvBSY876ITXoBdE1PUa19FeMEXsZWGZauJL6sL/LeXG6/mYuwL+urfe3+T3iVPKyIcTi6qHKUbCmbWeO1bQ2qkIeUzBvpoaZRzWg6Eo7EoFwKDOf1BLaAWev/xQgP0oMrIq9OmI6pnr0ToTBBi3hpHAYg9r6zYoZL3prIyUgxBrxV9ITT0gsXdqfb3PjEEle27B4FpKnwbctMYQsSKEy1i0tbo8I8eyx3UqiS+5eq2tLlZEDnDyAYT5uVsXM/50oWNgm68h2a1V/hO2ifN0N4G6Po2hT7j6aeKuXfWLatFVL3dj8KOjTqz+nYQnt5AnF97p6TBhao0AJPOw54oeANpWoCh+W36DkMIbufGHPYNlSMaeRp7fZc+db02yWzuYxb09s7t2sGEHrEUkHDMwPAKEqhqGC0G0VOvPQ2hFkToqXZXAtbCjPedbSnqAUzMTsPMne165+gVdLvzFyVZBUzSjchtJXuAtW2WYLF6HR8tWownQr41qY/VFFJhmsGpI1zL9JpIAR4NrXdwHXwBU/QoYKqxPo52vGw/ZPpXz9jTKT+hBkWVrvE28eXXqvJbvuGmfAaJhiLkFH8lTu0ZKUrZwcnMLFn1TUMMwKk5UzFBdDfICmt0qmJ7uwkhoT58xk44vI9ccIucVymcn3+9NR0tHkdU4zp4dK4hObSnv7o5sP0NZCeg7CouwE7r2++VgwB5td07aIF6BzAeg2e/bosbFR4445H5ghrv8J64Wqw0r3G87Fv4YI/K1x4aXjSTumLDL/4QBPI2X/dRzb0Qeloyo8mylLt6evM4x9ARDkwBIkAxaGjcH4/9AK/QjzETC7ZfaHCvTJ+0k/M3MDJq8NsR/jk/7Jpkmg4YQtvx4w+lZI4O3EE+T1ZMcyiD/jlvPJurBhS0oDk4FzlUlw/CXrZuTeJcoPcgCvQZS9kGI9wqQeS+MaWQt2U2ErxZ5N0VBOrSgHGKiYvTv4YiQPYBzJkXWy2q+v35nxiPCTncX5ecRjFI5HdvOxT9nQHoXR8J2gowUWXpLMn/gOyHY4Ox8/5QnYyogH+R+F9NMJDRvd8/SUGEIy0X/y/4E/zQZ0GvM8W5wg9BDkScALV/Nx3fzrmmrTLPpIeAaXjykF3bDBHTPfnNb/cZROsTBPwVWHlEEqyVZqZ4mmUouf98KTr0VKYo1vExynJmgFg0hHvVhBncLrr8cwmwNDmmoq0GusyaO13p0cPEJnAaBa02Xw+OSIL8mZhhqmwjjE2Jb2tbi+CkxhvyyD9yZgGlJx1CuFEnYBAK7h7RVRDGLyyvQCBSNazna442QP0+8CnEFLa14Zimu6Dy8D7+ff6ZNCLk93bV75TZaN2grkYGtAyV/vGOkSi6dOxga7naDHYR7YB4gVeDrzeb6XT2mauBG6EF6XVFeqzcs40kNEqBLBG8XuEtdg1FL6FreSMoZiWNaarR9a9brUIyPpWSNq2443rXCz8jyhnRe+t9jZa818PX5NFha+ZZcByDcaWc1AyW6zyBhqFWv/0dLh/7Mo+A19q6V7XhJKDykopd6gRl/sZgrMPdEU/6A7DMvaFycajmyGZW7Z7koq5PEXNfYeLVoKff49USojwcDNq8b9NSUQvT81s7Iaf3dQDD5OBTM0SXmJJaCgaW/4IRUX1olXDAIBw00M35mswAAAAA" alt="" width="130" height="130" style="mix-blend-mode:multiply;opacity:.8"><div style="font:700 22px/1.4 'Noto Serif JP','Hiragino Mincho ProN',serif;color:#1c1a17;letter-spacing:.18em">にせもの展覧会</div><div>準備しています</div></div></div>
+<div id="app"><div class="boot" style="position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:#f6f3ec;color:#6b655d;font:14px/1.6 'Noto Sans JP','Hiragino Sans',sans-serif;letter-spacing:.2em"><img src="data:image/webp;base64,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" alt="" width="130" height="130" style="mix-blend-mode:multiply;opacity:.8"><div style="font:700 22px/1.4 'Noto Serif JP','Hiragino Mincho ProN',serif;color:#1c1a17;letter-spacing:.18em">にせもの展覧会</div><div>準備しています</div></div></div>
 <script>
 /* ===== Firebase の設定（公開用ファイルではここに値が入ります） ===== */
 window.FIREBASE_CONFIG = {
@@ -2269,7 +2288,7 @@ let AC=null, MASTER=null, NOISE=null;
 let SOUND_ON = (()=>{ try{ return localStorage.getItem('dengon_sound')!=='off'; }catch(e){ return true; } })();
 function unlockAudio(){
   try{
-    if(!AC){ AC=new (window.AudioContext||window.webkitAudioContext)(); MASTER=AC.createGain(); MASTER.gain.value=.85; const comp=AC.createDynamicsCompressor(); MASTER.connect(comp).connect(AC.destination); }
+    if(!AC){ AC=new (window.AudioContext||window.webkitAudioContext)(); MASTER=AC.createGain(); MASTER.gain.value=.85*VOL_LV[getLv('dengon_sfx_lv')]; const comp=AC.createDynamicsCompressor(); MASTER.connect(comp).connect(AC.destination); }
     if(AC.state==='suspended') AC.resume().then(()=>{ refreshSoundLabels(); loadSfx(); bgmTick(); }).catch(()=>{});
     else { loadSfx(); }
   }catch(e){}
@@ -2278,7 +2297,7 @@ function unlockAudio(){
 function audioReady(){ return SOUND_ON && AC && AC.state==='running'; }
 function setSound(on){ SOUND_ON=on; try{ localStorage.setItem('dengon_sound', on?'on':'off'); }catch(e){} if(on){ unlockAudio(); setTimeout(()=>play('click'),60); } refreshSoundLabels(); setTimeout(()=>{ try{ bgmTick(); }catch(e){} },100); }
 function soundLabel(){ return !SOUND_ON ? '音：切' : (AC && AC.state==='running') ? '音：入' : '音を出す'; }
-function refreshSoundLabels(){ document.querySelectorAll('[data-snd]').forEach(b=>b.textContent=soundLabel()); document.querySelectorAll('[data-bgm]').forEach(b=>b.textContent=bgmLabel()); }
+function refreshSoundLabels(){ document.querySelectorAll('[data-snd]').forEach(b=>b.textContent=soundLabel()); document.querySelectorAll('[data-bgm]').forEach(b=>b.textContent=bgmLabel()); document.querySelectorAll('[data-sfx]').forEach(b=>b.textContent=sfxLabel()); }
 // ホーム（入口の画面）へ戻る。1回目で確認の表示に変わり、3秒以内にもう一度押すと戻る
 function homeBtn(cls, before){
   let armed=null;
@@ -2372,7 +2391,13 @@ function playSample(name, a){
 function play(name, ...a){ if(!audioReady()) return; try{ if(playSample(name, a[0])) return; SFX[name](...a); }catch(e){} }
 
 const BGM_LIST = ['01_kanki','02_eine_kleine','03_elise','04_haru','05_canon','06_lullaby','07_mao','08_gymnopedie','09_minuet','10_greensleeves','11_turkish_march','12_ieji'];
-const BGM_VOL = .42, BGM_XF = 3;
+const BGM_BASE = .42, BGM_XF = 3;
+/* 音量の段階（大・中・小）。BGMと効果音を別々に、端末ごとに覚える */
+const VOL_LV = {l:1, m:.6, s:.32}, VOL_NAME = {l:'大', m:'中', s:'小'};
+function getLv(k){ try{ const v=localStorage.getItem(k); return VOL_LV[v]?v:'l'; }catch(e){ return 'l'; } }
+function setLv(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+function bgmVol(){ return BGM_BASE*VOL_LV[getLv('dengon_bgm_lv')]; }
+function applySfxVol(){ if(MASTER) MASTER.gain.value=.85*VOL_LV[getLv('dengon_sfx_lv')]; }
 const BGM = { enabled:false, on:(()=>{ try{ return localStorage.getItem('dengon_bgm')!=='off'; }catch(e){ return true; } })(),
   bus:null, pool:[], cur:null, fails:0, duckUntil:0 };
 function bgmIdx(){ try{ return (+localStorage.getItem('dengon_bgm_idx')||0) % BGM_LIST.length; }catch(e){ return 0; } }
@@ -2387,7 +2412,7 @@ function bgmSlot(){
 }
 function bgmFade(sl, to, sec){
   if(sl.g){ const t=AC.currentTime; sl.g.gain.cancelScheduledValues(t); sl.g.gain.setValueAtTime(sl.g.gain.value,t); sl.g.gain.linearRampToValueAtTime(to,t+sec); }
-  else sl.a.volume = Math.max(0,Math.min(1,to*BGM_VOL));
+  else sl.a.volume = Math.max(0,Math.min(1,to*bgmVol()));
 }
 function bgmLoad(sl, i){ sl.i=i; sl.xf=false; sl.a.src=`bgm/${BGM_LIST[i]}.mp3`; try{ sl.a.load(); }catch(e){} }
 function bgmStartSlot(sl, fade){
@@ -2409,7 +2434,7 @@ function bgmNext(){
 function bgmWanted(){ return BGM.enabled && BGM.on && SOUND_ON && AC && AC.state==='running' && location.protocol!=='file:'; }
 function bgmTick(){
   if(!AC) return;
-  if(!BGM.bus){ BGM.bus=AC.createGain(); BGM.bus.gain.value=BGM_VOL; BGM.bus.connect(AC.destination); BGM.pool=[bgmSlot(), bgmSlot()]; }
+  if(!BGM.bus){ BGM.bus=AC.createGain(); BGM.bus.gain.value=bgmVol(); BGM.bus.connect(AC.destination); BGM.pool=[bgmSlot(), bgmSlot()]; }
   if(bgmWanted()){
     if(!BGM.cur && BGM.fails<3){ const sl=BGM.pool[0]; bgmLoad(sl, BGM.pool[0].i<0 ? bgmIdx() : (BGM.pool[0].i)); bgmStartSlot(sl, 2.5); }
   } else if(BGM.cur){ const sl=BGM.cur; BGM.cur=null; bgmFade(sl,0,.8); setTimeout(()=>{ try{ sl.a.pause(); }catch(e){} },900); }
@@ -2417,11 +2442,21 @@ function bgmTick(){
 function bgmDuck(sec){
   if(!BGM.bus) return;
   const t=AC.currentTime, g=BGM.bus.gain; g.cancelScheduledValues(t); g.setValueAtTime(g.value,t);
-  g.linearRampToValueAtTime(BGM_VOL*.25, t+.15); g.setValueAtTime(BGM_VOL*.25, t+.15+sec); g.linearRampToValueAtTime(BGM_VOL, t+.15+sec+2);
+  g.linearRampToValueAtTime(bgmVol()*.25, t+.15); g.setValueAtTime(bgmVol()*.25, t+.15+sec); g.linearRampToValueAtTime(bgmVol(), t+.15+sec+2);
 }
 function setBgm(on){ BGM.on=on; try{ localStorage.setItem('dengon_bgm', on?'on':'off'); }catch(e){} if(on) unlockAudio(); bgmTick(); refreshSoundLabels(); }
-function bgmLabel(){ return BGM.on ? 'BGM：入' : 'BGM：切'; }
-function bgmBtn(cls){ return h('button',{class:cls,'data-bgm':'1',title:'BGMの入・切',onclick:ev=>{ ev.stopPropagation(); setBgm(!BGM.on); }}, bgmLabel()); }
+function bgmLabel(){ return BGM.on ? `BGM：${VOL_NAME[getLv('dengon_bgm_lv')]}` : 'BGM：切'; }
+// 押すたびに 大 → 中 → 小 → 切 → 大 と切り替わる
+function bgmBtn(cls){ return h('button',{class:cls,'data-bgm':'1',title:'BGMの音量（大・中・小・切）',onclick:ev=>{ ev.stopPropagation();
+  if(!BGM.on){ setLv('dengon_bgm_lv','l'); setBgm(true); return; }
+  const lv=getLv('dengon_bgm_lv'); if(lv==='s'){ setBgm(false); return; }
+  setLv('dengon_bgm_lv', lv==='l'?'m':'s');
+  if(BGM.bus && AC){ const t=AC.currentTime, g=BGM.bus.gain; g.cancelScheduledValues(t); g.setValueAtTime(g.value,t); g.linearRampToValueAtTime(bgmVol(), t+.3); }
+  refreshSoundLabels(); }}, bgmLabel()); }
+function sfxLabel(){ return `効果音：${VOL_NAME[getLv('dengon_sfx_lv')]}`; }
+// 効果音の音量：大 → 中 → 小 → 大（止めるときは「音：切」）
+function sfxBtn(cls){ return h('button',{class:cls,'data-sfx':'1',title:'効果音の音量（大・中・小）',onclick:ev=>{ ev.stopPropagation();
+  const lv=getLv('dengon_sfx_lv'); setLv('dengon_sfx_lv', {l:'m',m:'s',s:'l'}[lv]); applySfxVol(); refreshSoundLabels(); setTimeout(()=>play('click'),40); }}, sfxLabel()); }
 setInterval(bgmTick, 1000);
 /*AUDIO2_END*/
 function buzz(p){ try{ navigator.vibrate && navigator.vibrate(p); }catch(e){} }
@@ -2555,6 +2590,7 @@ class Engine {
   removePlayer(pid){ return this.db.remove('players/'+pid); }
   toLobby(){ this.done.clear(); return this.db.update('',{state:{phase:'lobby', round:this.s.round||0, settings:this.s.settings||DEFAULTS}, secret:null, priv:null, drawings:null, logs:null, live:null, votes:null, judgeAnswer:null}); }
   startRound(){
+    if(plist(this.room).length>MAX_P) return;   // 満員を超えた状態では始めない（同時に参加したときの取り合い）
     if(this.db.touch) this.db.touch();   // 使っている部屋の印を新しくする（古い部屋の掃除で消されないように）
     const ps = plist(this.room); if(ps.length<Math.min(3,this.minP)) return;
     const st = settingsOf(this.room), round=(this.s.round||0)+1, now=this.db.now();
@@ -2828,13 +2864,13 @@ class TVView {
     return h('div',{class:'host'},
       label ? h('button',{class:'btn small',onclick:()=>e.next()},label) : null,
       p==='verdict' ? h('button',{class:'btn small',onclick:()=>e.toAwards()},'表彰式へ') : null,
-      h('div',{class:'hrow'}, soundBtn('btn small'), bgmBtn('btn small'), homeBtn('btn small'),
+      h('div',{class:'hrow'}, soundBtn('btn small'), sfxBtn('btn small'), bgmBtn('btn small'), homeBtn('btn small'),
         p && p!=='lobby' ? h('button',{class:'btn small',onclick:()=>{ if(confirm('受付に戻りますか？ この回の記録は消えます。')) e.toLobby(); }},'受付に戻る') : null));
   }
   build(phase){ const f = this['L_'+phase] || this['b_'+phase]; if(f) f.call(this); else this.shell({phase:'準備中'}); this.update = this['u_'+(phase==='none'?'lobby':phase)] || null; }
   bigClock(ends, opt){ return clock(h('div',{class:'pcd'+(opt&&opt.mmss?' mmss':'')}), ends, this.ctx.now, opt||{}); }
   // 名札（作品の説明札の形）
-  tag(no, name, st, extra){ return h('div',{class:'ntag'+(st&&st.ok?' ok':'')}, h('span',{class:'no'},no), h('span',{class:'nm'},name), st?h('span',{class:'st'},st.text):null, extra||null); }
+  tag(no, name, st, extra){ return h('div',{class:'ntag'+(st&&st.ok?' ok':'')}, h('span',{class:'no'},no), nmSpan(name,'nm',3.6,true), st?h('span',{class:'st'},st.text):null, extra||null); }
 
   /* --- 受付 --- */
   b_none(){ this.b_lobby(); }
@@ -3276,7 +3312,7 @@ Object.assign(TVView.prototype, {
     const hang=h('div',{class:'hang',style:`--n:${n}`});
     hang.append(h('figure',{}, h('div',{class:'fr'}, h('div',{class:'odai'}, s.odai)), h('figcaption',{}, h('b',{},'お題'), h('span',{},'最初の言葉'))));
     asArr(s.order).forEach((id,i)=>{ const cv=h('canvas'), st=stats[id]||{};
-      hang.append(h('figure',{}, h('div',{class:'fr'}, cv), h('figcaption',{}, h('b',{},`${i+1}　${pname(this.room,id)}`), h('span',{class:'stats'}, ...statText(st).split('・').flatMap((t,k)=>k?[h('wbr'),h('nobr',{class:'si'},t)]:[h('nobr',{class:'si'},t)])))));
+      hang.append(h('figure',{}, h('div',{class:'fr'}, cv), h('figcaption',{}, h('b',{},`${i+1}　`, nmSpan(pname(this.room,id),'',3.4,true)), h('span',{class:'stats'}, ...statText(st).split('・').flatMap((t,k)=>k?[h('wbr'),h('nobr',{class:'si'},t)]:[h('nobr',{class:'si'},t)])))));
       requestAnimationFrame(()=>drawStrokes(cv, strokesOf(drawings[i]))); });
     const opts=h('div',{class:'opts4'}, h('span',{class:'ok'},'鑑定の4択'), asArr(s.options).map(w=>h('span',{class:'o'+(w===s.odai?' is-odai':'')+(w===s.judgeChoice?' is-judge':'')}, w, w===s.odai?h('small',{},'お題'):w===s.judgeChoice?h('small',{},'鑑定'):null)), h('span',{class:'onote'},'お題以外の3つのどれかが、贋作師への依頼でした'));
     this.vcount=h('div',{class:'vcount'});
@@ -3332,7 +3368,7 @@ Object.assign(TVView.prototype, {
   lightsOverlay(r){
     const s=this.room.state, c=r.counts||{}, ids=asArr(s.order);
     const lamp=()=>{ const i=h('span',{class:'lamp'}); if(LINEART.lamp){ i.append(h('img',{src:LINEART.lamp, alt:''})); return i; } i.innerHTML='<svg viewBox="0 0 64 20" aria-hidden="true"><path d="M32 0v7M10 7h44l-5 6H15z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>'; return i; };
-    const plates={}; ids.forEach(id=>{ plates[id]=h('div',{class:'lp on'}, lamp(), h('i',{class:'cone'}), h('div',{class:'plt'}, h('b',{},pname(this.room,id)), h('span',{},`指名 ${c[id]||0}`))); });
+    const plates={}; ids.forEach(id=>{ plates[id]=h('div',{class:'lp on'}, lamp(), h('i',{class:'cone'}), h('div',{class:'plt'}, h('b',{},nmSpan(pname(this.room,id),'',4,true)), h('span',{},`指名 ${c[id]||0}`))); });
     const head=h('b',{},'贋作師は、この中にいます');
     const box=h('div',{class:'lights'},
       h('div',{class:'lhd'}, h('span',{},`第${s.round}回展　鑑定結果`), head),
@@ -3352,7 +3388,7 @@ Object.assign(TVView.prototype, {
     const s=this.room.state, aw=awardsOf(this.room), n=recRounds(this.room);
     const NUM=aw.map((a,i)=>`${i+1}／${aw.length}`);
     const cards=aw.map((a,i)=>{
-      const nm=h('div',{class:'awn'}, ...(a.winners.length ? a.winners.map(w=>h('b',{}, w.name, h('small',{},'さん'))) : [h('span',{class:'awnone'},'該当者なし')]));
+      const nm=h('div',{class:'awn'}, ...(a.winners.length ? a.winners.map(w=>h('b',{}, nmSpan(w.name,'',3.6), h('small',{},'さん'))) : [h('span',{class:'awnone'},'該当者なし')]));
       return h('article',{class:'award a-'+a.key+(a.winners.length?'':' none')},
         h('div',{class:'awk'}, h('span',{}, NUM[i]), h('i')), h('h3',{class:'awt'}, a.title), h('p',{class:'aww'}, a.what),
         nm, h('p',{class:'awv'}, a.winners.length ? a.val(a.winners[0].x) : a.none));
@@ -3572,8 +3608,10 @@ class PhoneView {
     const pimg = (typeof LINEART!=='undefined') && LINEART['p_'+art];
     const where = {hall:'受付', atelier:'アトリエ', lab:'鑑定所', gallery:'展示室', cert:'鑑定室', awards:'表彰の間'}[art];
     const el=h('div',{class:'phone','data-room':room,'data-art':art},
-      h('div',{class:'ph'}, h('span',{class:'ttl'},'にせもの展覧会'), h('span',{class:'me'}, soundBtn('snd'), this.ctx.engine?bgmBtn('snd'):null, homeBtn('snd', ()=>this.leave()))),
-      h('div',{class:'phwho'}, h('b',{},where), h('span',{},`${pname(this.room,this.me)}さん`), h('span',{},`部屋 ${this.ctx.code}`)),
+      h('div',{class:'ph'}, h('span',{class:'ttl'},'にせもの展覧会'), h('span',{class:'me'}, soundBtn('snd'), homeBtn('snd', ()=>this.leave()))),
+      h('div',{class:'phwho'}, h('b',{},where), h('span',{},`${pname(this.room,this.me)}さん`), h('span',{},`部屋 ${this.ctx.code}`),
+        // 進行役のスマホ（BGMを流す端末）だけ、音量の段階を出す。見出しの行には収まらないので、この行の右に置く
+        this.ctx.engine ? h('span',{class:'vols'}, sfxBtn('snd'), bgmBtn('snd')) : null),
       ...kids);
     if(this.ctx.engine){ const hb=this.hostBar(s); if(hb) el.append(hb); }
     if(pimg) el.append(h('img',{class:'lineart',src:pimg,alt:''}));
@@ -3656,7 +3694,7 @@ class PhoneView {
     const card=this.pcard(`いま描いているのは　${pname(this.room,s.order[s.step])}さん`, big, msg);
     this.page(card, this.tvMode()? h('p',{class:'muted'},L('描き方の記録は、|テレビの制作メモに出ています。')) : this.sharedView(), h('div',{class:'grow'}));
   }
-  reminder(pr){ const r=h('div',{class:'hold',style:'min-height:4.2em;margin:.4em 0'}, h('div',{class:'cover',style:'font-size:.9em'},'長押しで依頼の題を表示'), h('div',{class:'inner secretword',style:'font-size:1.3em'},pr.shirei)); const on=e=>{e.preventDefault(); r.classList.add('on');}, off=()=>r.classList.remove('on'); r.addEventListener('pointerdown',on); ['pointerup','pointerleave','pointercancel'].forEach(t=>r.addEventListener(t,off)); return r; }
+  reminder(pr){ const r=h('div',{class:'hold remind',style:'min-height:4.2em;margin:.4em 0'}, h('div',{class:'cover',style:'font-size:.9em'},'長押しで依頼の題を表示'), h('div',{class:'inner secretword',style:'font-size:1.3em'},pr.shirei)); const on=e=>{e.preventDefault(); r.classList.add('on');}, off=()=>r.classList.remove('on'); r.addEventListener('pointerdown',on); ['pointerup','pointerleave','pointercancel'].forEach(t=>r.addEventListener(t,off)); return r; }
   padSize(){ const bw=Math.min(this.box.clientWidth||window.innerWidth, 480); const w=bw-(bw<=360?28:40)-22; /* 画面の左右余白と、額の線・内側の余白を引く */ const hh=(this.ctx.frameH||window.innerHeight)-250; return Math.max(200, Math.min(w, hh)); }
   b_view(s, pr){
     const size=this.padSize(), cd=h('span',{class:'cd',style:'font-size:2em'}); clock(cd, s.endsAt, this.ctx.now);
@@ -3906,7 +3944,8 @@ async function startHostPhone(){
 }
 
 async function startPlayer(){
-  const code=(Q.get('join')||'').toUpperCase();
+  const code=(Q.get('join')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,4);
+  keepAwake();
   if(!window.FIREBASE_CONFIG) return fail('Firebaseが未設定です。');
   await loadFirebase(); const db=new FireDB(code);
   if(!(await db.exists())) return fail(`部屋「${code}」が見つかりません。コードを確かめてください。`);
@@ -3918,12 +3957,15 @@ async function startPlayer(){
     let name=await askName('あなたの名前', open ? '' : 'ゲームの途中です。|抜けた人は、前と同じ名前を入れると戻れます。');
     for(;;){
       const cur=await new Promise(r=>{ const off=db.on('', v=>{ off(); r(v||{}); }); });
-      const same=plist(cur).find(p=>p.name===name && !p.cpu);
-      if(same && !same.online){ pid=same.id; break; }
+      const same=plist(cur).find(p=>p.name===name);
+      if(same && !same.online && !same.cpu){ pid=same.id; break; }
       if(same){ name=await askName('あなたの名前', `「${name}」という名前の人が、すでに参加しています。|別の名前にしてください。`); continue; }
       if(!open) return fail('ゲームの途中です。この回の鑑定結果が出たら参加できます。');
       if(plist(cur).length>=MAX_P) return fail(`この部屋は満員です（${MAX_P}人まで）。`);
-      pid=newPid(); await db.update('players/'+pid,{name, joinedAt:Date.now(), online:true}); break;
+      pid=newPid(); await db.update('players/'+pid,{name, joinedAt:Date.now(), online:true});
+      { const after=await new Promise(r=>{ const off=db.on('', v=>{ off(); r(v||{}); }); }); const ps=plist(after);
+        if(ps.length>MAX_P && ps.slice(MAX_P).some(p=>p.id===pid)){ await db.remove('players/'+pid); return fail(`この部屋は満員です（${MAX_P}人まで）。`); } }
+      break;
     }
     try{ localStorage.setItem('dengon_pid_'+code, pid); }catch(e){}
   }
@@ -3944,10 +3986,19 @@ function guardBack(){
     else { try{ history.pushState({stay:1}, '', location.href); }catch(e){} }
   });
 }
+/* 名前は6文字まで（全角で数える）。テレビの名札や賞状に収まる長さ。
+   狭い場所では、長い名前ほど文字を小さくして1行に収める */
+const NAME_MAX=6;
+// 全角英数字は半角にそろえ（ＡＢＣ と ABC を同じ名前として扱う）、見えない文字・制御文字・改行を取り除く
+function cleanName(v){ let t=String(v||'').normalize('NFKC').replace(/[\u0000-\u001f\u007f\u200b-\u200f\u2028-\u202e\u2060-\u206f\ufeff]/g,'').replace(/\s+/g,' ').trim(); return [...t].slice(0,NAME_MAX).join(''); }
+function nameWidth(n){ let w=0; for(const c of String(n||'')) w += c.codePointAt(0)<0x2000 ? .6 : 1; return w; }
+// wrap=true の場所（名札など）は、小さくしすぎず2行に折り返す
+function nmSpan(name, cls, base, wrap){ const w=nameWidth(name), b=base||4, lo=wrap?.8:.62; return h('span',{class:(cls||'')+(wrap?' nmwrap':' nmfit'), style: w>b ? `font-size:${Math.max(lo, b/w).toFixed(3)}em` : null}, name); }
 function askName(label, note){
   return new Promise(res=>{
-    const inp=h('input',{type:'text',maxlength:8,placeholder:'8文字まで',autocomplete:'nickname'});
-    const go=()=>{ const v=inp.value.trim(); if(!v){ inp.focus(); return; } unlockAudio(); wrap.remove(); res(v); };
+    const inp=h('input',{type:'text',maxlength:NAME_MAX,placeholder:`${NAME_MAX}文字まで`,autocomplete:'nickname'});
+    // 日本語入力の変換中は文字数の上限が効かない端末があるので、決定のときにも切りそろえる
+    const go=()=>{ const v=cleanName(inp.value); if(!v){ inp.focus(); return; } unlockAudio(); wrap.remove(); res(v); };
     inp.addEventListener('keydown',e=>{ if(e.key==='Enter') go(); });
     const wrap=h('div',{class:'phone'}, h('div',{class:'ph'}, h('span',{class:'ttl'},'にせもの展覧会'), h('span',{class:'me'}, homeBtn('snd'))), h('h2',{},label), note?h('p',{class:'askwarn'},...L(note)):null, h('p',{class:'muted'},'みんなに表示される名前です。'), inp, h('button',{class:'btn primary wide',style:'margin-top:1.4em',onclick:go},'参加する'));
     APP.append(wrap); setTimeout(()=>inp.focus(),50);
@@ -4026,7 +4077,7 @@ function startDemo(){
     h('header',{class:'dbar'},
       h('div',{class:'dttl'}, h('b',{},'演出サンプル'), h('span',{},'ボタンを押すと、その場面の頭から本番と同じ画面と音で流れます')),
       h('nav',{class:'dnav'}, ...btns),
-      h('div',{class:'dsnd'}, soundBtn('dsb'), bgmBtn('dsb'), homeBtn('dsb'))),
+      h('div',{class:'dsnd'}, soundBtn('dsb'), sfxBtn('dsb'), bgmBtn('dsb'), homeBtn('dsb'))),
     h('div',{class:'dstage'}, tvbox)));
   const tv=new TVView(tvbox,{db, engine:null, code:'DEMO', now:()=>db.now(), joinUrl:baseUrl+'?join=DEMO', minP:3, mode:'tv'});
   db.on('', r=>tv.render(r));
