@@ -2356,6 +2356,36 @@ canvas.pad,.viewbox canvas,.viewbox .odai{max-width:100%;height:auto!important;a
 .shared .tv.line .sheet .crow > .cval{grid-column:1/2}
 .tv.line .plate2:has(.pn){max-width:13em}
 .shared .tv.line .sheet .cvotes.many{display:flex;flex-wrap:wrap;gap:.15em 1.1em}
+/* 話し合いの札：番号と名前を1行に。名前は全員同じ大きさ */
+.hang figcaption b{display:flex!important;align-items:baseline;gap:.5em;overflow:visible!important}
+.hang figcaption b .fno{flex:none}
+.hang figcaption b .nmfit{display:inline-block;white-space:nowrap;min-width:0}
+/* 絵の枠は枠線と余白を幅に含め、札と右端をそろえる */
+.hang .fr{box-sizing:border-box;width:100%}
+/* スマホだけのとき：絵と札を1枚のカードにまとめ、カードどうしは離す */
+.shared .tv.line .hang{gap:14px 12px!important}
+.shared .tv.line .hang figure{gap:0!important;border:1px solid var(--ink);background:var(--paper2)}
+.shared .tv.line .hang .fr{border:none!important;box-shadow:none!important;padding:.35em}
+.shared .tv.line .hang figcaption{border:none!important;border-top:1px solid var(--hair)!important}
+/* スマホだけのときのアトリエの順番：4列の等幅にして、番号の間隔をそろえる */
+.shared .tv.line .queue .strip{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:.9em .6em}
+.shared .tv.line .queue .strip .chip{min-width:0!important;flex:none}
+/* 名前の札（受付・開幕準備・指名）：名前は1行、全員同じ大きさ */
+.ntag .nm.nmfit{display:block;white-space:nowrap;overflow:visible}
+.shared .tv.line .queue .strip .chip{align-items:center;text-align:center}
+/* テレビの出展者・描く順番の札：3列にして、6文字の名前でも大きな文字のまま入るようにする */
+.tv.line:not(.shared .tv) .board .tags{grid-template-columns:repeat(3,minmax(0,1fr))}
+/* テレビの札は番号と名前を1行に並べて低くし、3列×3段でも掲示板に収める */
+.tv.line:not(.shared .tv) .board .ntag{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"no nm" ". st";align-items:baseline;column-gap:.55em;row-gap:.05em;padding:.45em .75em .5em}
+.tv.line:not(.shared .tv) .board .ntag .no{grid-area:no}
+.tv.line:not(.shared .tv) .board .ntag .nm{grid-area:nm}
+.tv.line:not(.shared .tv) .board .ntag .st{grid-area:st}
+.tv.line:not(.shared .tv) .board .ntag .x{position:static;grid-column:2;grid-row:2;justify-self:end;padding:0;line-height:1.4}
+.tv.line:not(.shared .tv) .board .tags{gap:.55em}
+.strip .chip .cnm{min-width:0;flex:1 1 auto}
+.strip .chip .cnm{align-self:stretch;width:100%;box-sizing:border-box;text-align:center}
+/* アトリエの順番の名前：大きさは全員同じにし、長い名前は均等な2行に折り返す（英字も途中で折る） */
+.strip .chip .cnm{white-space:normal!important;word-break:break-all;overflow-wrap:anywhere;text-wrap:balance;line-height:1.3}
 /*POLISH_END*/
 </style>
 </head>
@@ -3019,7 +3049,7 @@ class TVView {
   build(phase){ const f = this['L_'+phase] || this['b_'+phase]; if(f) f.call(this); else this.shell({phase:'準備中'}); this.update = this['u_'+(phase==='none'?'lobby':phase)] || null; }
   bigClock(ends, opt){ return clock(h('div',{class:'pcd'+(opt&&opt.mmss?' mmss':'')}), ends, this.ctx.now, opt||{}); }
   // 名札（作品の説明札の形）
-  tag(no, name, st, extra){ const el=h('div',{class:'ntag'+(st&&st.ok?' ok':'')}, h('span',{class:'no'},no), nmSpan(name,'nm',3.6,JP.test(name)), st?h('span',{class:'st'},st.text):null, extra||null); if(!JP.test(name)) fitNames(el); return el; }   /* 日本語の名前は今までどおり文節で折り返す。英字だけの名前は折らずに、札の幅まで縮める */
+  tag(no, name, st, extra){ const el=h('div',{class:'ntag'+(st&&st.ok?' ok':'')}, h('span',{class:'no'},no), nmSpan(name,'nm'), st?h('span',{class:'st'},st.text):null, extra||null); return el; }   /* 日本語の名前は今までどおり文節で折り返す。英字だけの名前は折らずに、札の幅まで縮める */
 
   /* --- 受付 --- */
   b_none(){ this.b_lobby(); }
@@ -3062,7 +3092,7 @@ class TVView {
     this.count.textContent = `${ps.length}／${MAX_P}人`;
     const slots=[...ps.map((p,i)=>this.tag(i+1, p.name, p.online===false?{text:'接続切れ'}:null, e&&!this.ctx.compact?h('button',{class:'x',title:'外す',onclick:()=>{ if(confirm(`${p.name}さんを外しますか？`)) e.removePlayer(p.id); }},'外す'):null))];
     for(let i=ps.length;i<Math.max(this.ctx.minP,ps.length);i++) slots.push(h('div',{class:'ntag empty'}, h('span',{class:'no'},i+1), h('span',{class:'nm'},'空き')));
-    this.list.replaceChildren(...slots);
+    this.list.replaceChildren(...slots); fitNames(this.list, true);
     if(this.startBtn){ const ok = ps.length>=this.ctx.minP && ps.length<=MAX_P; this.startBtn.disabled=!ok; }
     this.startNote.replaceChildren(...(ps.length<this.ctx.minP ? [`あと${this.ctx.minP-ps.length}人で始められます。`] : (this.ctx.compact ? ['鑑定士は、回ごとに交代します。'] : L('スマホの「この人数で始める」でも始まります。|鑑定士は、回ごとに交代します。'))));
   }
@@ -3086,7 +3116,7 @@ class TVView {
     const s=this.room.state, conf=s.confirmed||{};
     const st=id=>conf[id]?{text:'確認済み',ok:true}:{text:'確認待ち'};
     this.judgeSt.textContent = conf[s.judge] ? '確認済み' : '確認待ち';
-    this.list.replaceChildren(...asArr(s.order).map((id,i)=>this.tag(i+1, pname(this.room,id), st(id))));
+    this.list.replaceChildren(...asArr(s.order).map((id,i)=>this.tag(i+1, pname(this.room,id), st(id)))); fitNames(this.list, true);
   }
 
   /* --- 伝言（制作中） --- */
@@ -3118,8 +3148,8 @@ class TVView {
     const s=this.room.state, d=asArr(this.room.drawings), live=this.room.live||{};
     this.strip.replaceChildren(...asArr(s.order).map((id,i)=>{
       const st = i<s.step || (i===s.step && d[i] && d[i].done) ? 'done' : i===s.step ? 'now' : '';
-      return h('div',{class:'chip '+st}, h('b',{},i+1), h('span',{class:'nmfit cnm'}, pname(this.room,id)), st==='done'?h('small',{},'完成'):null);
-    })); fitNames(this.strip);   /* 名前は1行。入りきらないときは縮める */
+      return h('div',{class:'chip '+st}, h('b',{},i+1), h('span',{class:'cnm nowrap'}, pname(this.room,id)), st==='done'?h('small',{},'完成'):null);
+    }));   /* 名前は全員同じ大きさ。長い名前は2行に折り返す */
     const n = s.sub==='draw' && live.pid===s.order[s.step] && live.step===s.step ? Math.min(live.n||0, 24) : 0;
     if(n!==this.nt){
       if(n < this.nt || this.nt<0) this.ticks.replaceChildren();
@@ -3235,7 +3265,7 @@ class TVView {
       this.list);
   }
   u_discuss(){ const n=plist(this.room).length, v=Object.keys(this.room.votes||{}).length; if(this.vcount) this.vcount.textContent = v ? `指名 ${v}／${n}人（全員そろうと結果へ）` : 'スマホから、いつでも指名できます'; }
-  u_vote(){ const v=this.room.votes||{}; this.list.replaceChildren(...plist(this.room).map((p,i)=>this.tag(i+1, p.name, v[p.id]?{text:'指名済み',ok:true}:{text:'指名待ち'}))); }
+  u_vote(){ const v=this.room.votes||{}; this.list.replaceChildren(...plist(this.room).map((p,i)=>this.tag(i+1, p.name, v[p.id]?{text:'指名済み',ok:true}:{text:'指名待ち'}))); fitNames(this.list, true); }
 
   /* --- 鑑定結果 --- */
   b_verdict(){
@@ -3462,13 +3492,14 @@ Object.assign(TVView.prototype, {
     const hang=h('div',{class:'hang',style:`--n:${n}`});
     hang.append(h('figure',{}, h('div',{class:'fr'}, h('div',{class:'odai'}, h('span',{}, s.odai))), h('figcaption',{}, h('b',{},'お題'), h('span',{},'最初の言葉'))));
     asArr(s.order).forEach((id,i)=>{ const cv=h('canvas'), st=stats[id]||{};
-      hang.append(h('figure',{}, h('div',{class:'fr'}, cv), h('figcaption',{}, h('b',{},`${i+1}　`, nmSpan(pname(this.room,id),'',3.4,true)), h('span',{class:'stats'}, ...statText(st).split('・').flatMap((t,k)=>k?[h('wbr'),h('nobr',{class:'si'},t)]:[h('nobr',{class:'si'},t)])))));
+      hang.append(h('figure',{}, h('div',{class:'fr'}, cv), h('figcaption',{}, h('b',{}, h('span',{class:'fno'},`${i+1}`), nmSpan(pname(this.room,id))), h('span',{class:'stats'}, ...statText(st).split('・').flatMap((t,k)=>k?[h('wbr'),h('nobr',{class:'si'},t)]:[h('nobr',{class:'si'},t)])))));
       requestAnimationFrame(()=>drawStrokes(cv, strokesOf(drawings[i]))); });
     const opts=h('div',{class:'opts4'}, h('span',{class:'ok'},'鑑定の4択'), asArr(s.options).map(w=>h('span',{class:'o'+(w===s.odai?' is-odai':'')+(w===s.judgeChoice?' is-judge':'')}, w, w===s.odai?h('small',{},'お題'):w===s.judgeChoice?h('small',{},'鑑定'):null)), h('span',{class:'onote'},'お題以外の3つのどれかが、贋作師への依頼でした'));
     this.vcount=h('div',{class:'vcount'});
     this.scene({room:'gallery', title:'話し合い', sub:'どこで、だれが、すり替えたか', gauge:{ends:s.endsAt,total:settingsOf(this.room).discussSecs*1000}, clock:this.bigClock(s.endsAt,{mmss:true,onTick:this.tickAt(10)}), footNote:this.vcount, spots:[
       [[6,30.5,88,39],'gwall', hang, opts],
     ]});
+    fitNames(hang, true);   // 札の名前は、全員同じ大きさ
   },
 
   /* 展示室（指名） */
@@ -3522,12 +3553,12 @@ Object.assign(TVView.prototype, {
   lightsOverlay(r){
     const s=this.room.state, c=r.counts||{}, ids=asArr(s.order);
     const lamp=()=>{ const i=h('span',{class:'lamp'}); if(LINEART.lamp){ i.append(h('img',{src:LINEART.lamp, alt:''})); return i; } i.innerHTML='<svg viewBox="0 0 64 20" aria-hidden="true"><path d="M32 0v7M10 7h44l-5 6H15z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>'; return i; };
-    const plates={}; ids.forEach(id=>{ plates[id]=h('div',{class:'lp on'}, lamp(), h('i',{class:'cone'}), h('div',{class:'plt'}, h('b',{},nmSpan(pname(this.room,id),'',4,false)), h('span',{},`指名 ${c[id]||0}`))); });
+    const plates={}; ids.forEach(id=>{ plates[id]=h('div',{class:'lp on'}, lamp(), h('i',{class:'cone'}), h('div',{class:'plt'}, h('b',{},nmSpan(pname(this.room,id))), h('span',{},`指名 ${c[id]||0}`))); });
     const phr=(...xs)=>xs.map(x=>h('span',{class:'ph'},x)); const head=h('b',{},...phr('贋作師は、','この中に','います'));
     const box=h('div',{class:'lights'},
       h('div',{class:'lhd'}, h('span',{},`第${s.round}回展　鑑定結果`), head),
       h('div',{class:'lrow',style:`--n:${ids.length}`}, ...ids.map(id=>plates[id])));
-    fitNames(box);
+    fitNames(box, true);
     const sab=r.saboteur, inn=ids.filter(id=>id!==sab).sort((a,b)=>(c[a]||0)-(c[b]||0) || ids.indexOf(a)-ids.indexOf(b));
     const plan=lightsPlan(inn.length), steps=[];
     inn.forEach((id,i)=>{ steps.push([plan.at[i], q=>{ plates[id].classList.remove('on'); if(q) this.sfx('lightoff'); }]); });
@@ -3541,9 +3572,9 @@ Object.assign(TVView.prototype, {
     const s=this.room.state, aw=awardsOf(this.room), n=recRounds(this.room);
     const NUM=aw.map((a,i)=>`${i+1}／${aw.length}`);
     const cards=aw.map((a,i)=>{
-      const k=a.winners.length, who=w=>h('b',{}, k>1 ? h('span',{class:'nmfit'},w.name) : nmSpan(w.name,'',3.6), h('small',{},'さん'));   /* 同点の名前は大きさをそろえる */
+      const k=a.winners.length, who=w=>h('b',{}, nmSpan(w.name), h('small',{},'さん'));   /* 同点の名前は大きさをそろえる */
       /* 同じ記録の人が複数いるときは「同じ記録で2人」と添えて、名前を横に並べる（大きさをそろえる） */
-      const nm=h('div',{class:'awn'+(k>1?' multi':'')}, ...(k>1 ? [h('span',{class:'awlab'},`同じ記録で${k}人`), h('div',{class:'awns'}, ...a.winners.map(who))] : k ? [who(a.winners[0])] : [h('span',{class:'awnone'},'該当者なし')])); fitNames(nm);
+      const nm=h('div',{class:'awn'+(k>1?' multi':'')}, ...(k>1 ? [h('span',{class:'awlab'},`同じ記録で${k}人`), h('div',{class:'awns'}, ...a.winners.map(who))] : k ? [who(a.winners[0])] : [h('span',{class:'awnone'},'該当者なし')]));
       return h('article',{class:'award a-'+a.key+(a.winners.length?'':' none')},
         h('div',{class:'awk'}, h('span',{}, NUM[i]), h('i')), h('h3',{class:'awt'}, a.title), h('p',{class:'aww'}, a.what),
         nm, h('p',{class:'awv'}, k>1 ? (k===2?a.multi(a.winners[0].x):a.multi(a.winners[0].x).replace('どちらも','全員')) : k ? a.val(a.winners[0].x) : a.none));   /* 同じ記録の人は、点数だけが同じで内訳は違うことがあるので、共通の点数だけ書く */
@@ -3551,6 +3582,7 @@ Object.assign(TVView.prototype, {
     this.scene({room:'awards', title:'本日の表彰', sub:`${n}回分の記録から`, footNote:'続けて遊ぶときは、だれかのスマホで「次の回を始める」を押してください', spots:[
       [SPOT.awards.wall,'awall', ...cards],
     ]});
+    cards.forEach(c=>fitNames(c.querySelector('.awn'), true));   // 同じ賞の中の名前は同じ大きさ
     const steps=[];
     cards.forEach((el,i)=>{ const fin=i===cards.length-1, at=2200+i*3600, has=aw[i].winners.length>0;
       steps.push([at, q=>{ el.classList.add('show'); if(q) this.sfx('knock'); }]);
@@ -4177,8 +4209,30 @@ function cleanName(v){ let t=String(v||'').normalize('NFKC').replace(/[\u0000-\u
 function nameWidth(n){ let w=0; for(const c of String(n||'')) w += c.codePointAt(0)<0x2000 ? .6 : 1; return w; }
 // wrap=true の場所（名札など）は、小さくしすぎず2行に折り返す
 /* 名前が札の幅に入りきらないときだけ、実際の幅を測って文字を小さくする（幅の広い英字の名前など） */
-function fitNames(root){ const run=()=>root.querySelectorAll('.nmfit').forEach(el=>{ const box=el.parentElement; if(!box||!el.offsetWidth) return; const sib=getComputedStyle(el).display==='block' ? 0 : [...box.children].filter(c=>c!==el && getComputedStyle(c).display.startsWith('inline')).reduce((t,c)=>t+c.offsetWidth+parseFloat(getComputedStyle(c).marginLeft||0)+parseFloat(getComputedStyle(c).marginRight||0),0); /* 「さん」など横に並ぶ文字の分も引く */ const max=box.clientWidth-parseFloat(getComputedStyle(box).paddingLeft||0)-parseFloat(getComputedStyle(box).paddingRight||0)-sib; const w=Math.max(el.scrollWidth, el.getBoundingClientRect().width); /* 行内の要素は scrollWidth が 0 になるので実寸も見る */ if(max>0 && w>max){ const fs=parseFloat(getComputedStyle(el).fontSize); el.style.fontSize=(fs*max/w*.97).toFixed(2)+'px'; } }); requestAnimationFrame(()=>requestAnimationFrame(run)); setTimeout(run,600); /* 隠れていた画面が見えたときにも測り直す */ if(window.ResizeObserver){ const ro=new ResizeObserver(()=>{ if(!root.isConnected){ ro.disconnect(); return; } run(); }); ro.observe(root); } }
-function nmSpan(name, cls, base, wrap){ const w=nameWidth(name), b=base||4, lo=wrap?.8:.62; return h('span',{class:(cls||'')+(wrap?' nmwrap':' nmfit'), style: w>b ? `font-size:${Math.max(lo, b/w).toFixed(3)}em` : null}, name); }
+/* 名前が枠に入りきらないときだけ、実際の幅を測って文字を小さくする。
+   uniform=true のときは、並んでいる名前を全部同じ割合で縮める（名前の長さで文字の大きさが変わらないように） */
+function fitNames(root, uniform){
+  if(!root) return;
+  /* 描き直しで札が作り直されても大きさが跳ねないよう、前に決めた大きさをすぐに当てる */
+  if(uniform && root._fitPx) root.querySelectorAll('.nmfit').forEach(el=>{ el.style.fontSize=root._fitPx; });
+  const run=()=>{
+    const items=[];
+    root.querySelectorAll('.nmfit').forEach(el=>{ const box=el.parentElement; if(!box||!el.offsetWidth) return;
+      const cs=getComputedStyle(el), bcs=getComputedStyle(box);
+      const sib = (cs.display==='block'||el.matches('.nm,.cnm')) ? 0 : [...box.children].filter(c=>{ if(c===el) return false; const k=getComputedStyle(c); return k.display.startsWith('inline') && k.position!=='absolute'; }).reduce((t,c)=>{ const k=getComputedStyle(c); return t+c.offsetWidth+parseFloat(k.marginLeft||0)+parseFloat(k.marginRight||0); },0);   /* 「さん」や番号など、横に並ぶ部分を引く */
+      const own = el.matches('.nm,.cnm');   /* 札の中で決まった幅を持つ名前（受付・順番の札） */
+      const max = own ? el.clientWidth : box.clientWidth-parseFloat(bcs.paddingLeft||0)-parseFloat(bcs.paddingRight||0)-sib;   /* 箱として置いた名前は、自分の幅に収める */
+      const w=Math.max(el.scrollWidth, el.getBoundingClientRect().width);   /* 行内の要素は scrollWidth が 0 になるので実寸も見る */
+      if(max>0) items.push({el, fs:parseFloat(cs.fontSize), r: w>max ? max/w*.94 : 1}); });
+    if(!items.length) return;
+    if(uniform){ const r=Math.min(...items.map(x=>x.r)); if(r<1) items.forEach(x=>x.el.style.fontSize=Math.max(9, x.fs*r).toFixed(2)+'px'); root._fitPx=items[0].el.style.fontSize||null; }
+    else items.forEach(x=>{ if(x.r<1) x.el.style.fontSize=Math.max(9, x.fs*x.r).toFixed(2)+'px'; });   /* 9px より小さくはしない（測り違いで縮み続けないように） */
+  };
+  requestAnimationFrame(()=>requestAnimationFrame(run)); setTimeout(run,600);
+  /* 隠れていた画面が見えたときにも測り直す（同じ箱に二重に付けない） */
+  if(window.ResizeObserver && !root._fitRO){ const ro=new ResizeObserver(()=>{ if(!root.isConnected){ ro.disconnect(); root._fitRO=null; return; } run(); }); ro.observe(root); root._fitRO=ro; }
+}
+function nmSpan(name, cls){ return h('span',{class:(cls?cls+' ':'')+'nmfit'}, name); }   /* 名前の大きさは、文字数ではそろえない。入りきらないときだけ fitNames で縮める */
 function askName(label, note){
   return new Promise(res=>{
     const inp=h('input',{type:'text',maxlength:NAME_MAX,placeholder:`${NAME_MAX}文字まで`,autocomplete:'nickname'});
