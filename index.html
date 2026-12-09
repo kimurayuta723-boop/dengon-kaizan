@@ -4058,7 +4058,19 @@ class PhoneView {
       h('div',{class:'padtop'}, h('div',{}, h('b',{class:'serif',style:'font-size:1.2em;letter-spacing:.1em'}, pr.role==='saboteur'?'依頼の題へ近づけて描く':s.step===0?'お題を描く':'予想したお題を描く'), h('div',{class:'muted',style:'font-size:.8em'}, pr.role==='saboteur'?'ばれない程度に。依頼の題は下を長押し':'次の人に伝わるように')), cd),
       drawBoard(pad), pr.role==='saboteur'?this.reminder(pr):null, btn));
     save(false); db.set('live',{pid:me, step, n:0});
-    this.autoDraw = ()=>{ for(let i=0;i<3+rnd(4);i++){ const p=[]; let x=200+rnd(600), y=200+rnd(600); for(let j=0;j<12;j++){ x+=rnd(80)-40; y+=rnd(80)-40; p.push(Math.max(0,Math.min(1000,x)),Math.max(0,Math.min(1000,y))); } pad.strokes.push({w:Math.random()<.2?'T':'t', p}); } pad.redraw(); if(stats.first==null){stats.first=800+rnd(4000); log('first',stats.first);} if(Math.random()<.3){stats.erase++; log('erase',stats.erase);} db.set('live',{pid:me, step, n:pad.strokes.length}); setTimeout(()=>submit(true), 400); };
+    // CPU の描き方：人と同じ速さで。少し迷ってから描き始め、1本ずつ線を引き、ときどき消しゴム。残り時間の5〜8割ほどで描き終える
+    this.autoDraw = ()=>{
+      const left=Math.max(0, s.endsAt-now()), budget=left*(.5+Math.random()*.3), t0=now(), want=3+rnd(5); let n=0;
+      const next=()=>{ if(submitted||pad.locked) return;
+        if(n>=want || now()-t0>budget){ if(Math.random()<.65) setTimeout(()=>submit(true), 500+rnd(900)); return; }   // 3割ほどは「これで完成」を押さずに時間切れまで待つ
+        const er = n>1 && Math.random()<.12, w = er ? 'e' : (Math.random()<.2?'T':'t');
+        let x=200+rnd(600), y=200+rnd(600); const cur={w, p:[x,y]}; pad.strokes.push(cur); pad.cb.onStrokeStart();
+        const pts = er ? 5+rnd(4) : 8+rnd(10); let k=0;
+        const grow=()=>{ if(pad.locked){ return; } x=Math.max(0,Math.min(1000,x+rnd(80)-40)); y=Math.max(0,Math.min(1000,y+rnd(80)-40)); cur.p.push(x,y); pad.redraw();
+          if(++k<pts) setTimeout(grow, 35+rnd(30)); else { pad.cb.onStroke(w); n++; setTimeout(next, 350+rnd(1100)); } };
+        grow(); };
+      setTimeout(next, Math.min(budget*.3, 900+rnd(2600)));
+    };
   }
   b_judge(s, pr){
     if(pr.role!=='judge'){ return this.page(this.pcard('鑑定中', `${pname(this.room,s.judge)}さん`, L('最後の絵だけを見て、|4つの言葉から選んでいます。')), h('div',{class:'grow'})); }
@@ -4134,10 +4146,12 @@ class PhoneView {
   /* 試験モードの自動操作 */
   autoAct(s, pr){
     const k=(s.round||0)+s.phase+(s.step??'')+(s.sub||''); if(this.lastAuto===k) return;
-    if(s.phase==='roles' && !(s.confirmed||{})[this.me]){ this.lastAuto=k; setTimeout(()=>this.ctx.db.update('state/confirmed',{[this.me]:true}), 300+rnd(600)); }
-    else if(s.phase==='relay' && s.sub==='draw' && s.order[s.step]===this.me && this.autoDraw){ this.lastAuto=k; setTimeout(()=>this.autoDraw&&this.autoDraw(), 600); }
-    else if(s.phase==='judge' && pr.role==='judge' && !this.room.judgeAnswer){ this.lastAuto=k; setTimeout(()=>this.ctx.db.set('judgeAnswer',{choice:pick(asArr(s.options)), by:this.me}), 800); }
-    else if((s.phase==='vote'||s.phase==='discuss') && !(this.room.votes||{})[this.me]){ this.lastAuto=k; const others=plist(this.room).filter(p=>p.id!==this.me); setTimeout(()=>this.ctx.db.update('votes',{[this.me]:pick(others).id}), 300+rnd(900)); }
+    // CPU は人と同じくらいの間で動く（すぐに答えると、試しに遊ぶときに流れが見えない）。時間は制限時間に対する割合で決める
+    const within=(lo,hi)=>{ const left=Math.max(0,(s.endsAt||0)-this.ctx.now()); return left ? left*(lo+Math.random()*(hi-lo)) : 1500+rnd(2000); };
+    if(s.phase==='roles' && !(s.confirmed||{})[this.me]){ this.lastAuto=k; setTimeout(()=>this.ctx.db.update('state/confirmed',{[this.me]:true}), 1500+rnd(3500)); }
+    else if(s.phase==='relay' && s.sub==='draw' && s.order[s.step]===this.me && this.autoDraw){ this.lastAuto=k; setTimeout(()=>this.autoDraw&&this.autoDraw(), 200); }
+    else if(s.phase==='judge' && pr.role==='judge' && !this.room.judgeAnswer){ this.lastAuto=k; setTimeout(()=>{ const r=this.room; if(r.state.phase==='judge' && !r.judgeAnswer) this.ctx.db.set('judgeAnswer',{choice:pick(asArr(s.options)), by:this.me}); }, within(.4,.8)); }
+    else if(s.phase==='vote' && !(this.room.votes||{})[this.me]){ this.lastAuto=k; const others=plist(this.room).filter(p=>p.id!==this.me); setTimeout(()=>{ const r=this.room; if(r.state.phase==='vote' && !(r.votes||{})[this.me]) this.ctx.db.update('votes',{[this.me]:pick(others).id}); }, within(.25,.7)); }
   }
 }
 
