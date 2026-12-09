@@ -2418,9 +2418,13 @@ canvas.pad,.viewbox canvas,.viewbox .odai{max-width:100%;height:auto!important;a
 .lights .tkarrow{display:flex;flex-direction:column;align-items:center;gap:.5em;color:#e7a08f;font-size:.85em;letter-spacing:.3em}
 .lights .tkarrow i{display:block;width:4.5em;height:1px;background:currentColor;position:relative}
 .lights .tkarrow i::after{content:"";position:absolute;right:0;top:-.3em;width:.6em;height:.6em;border-top:1px solid currentColor;border-right:1px solid currentColor;transform:rotate(45deg)}
-.shared .tv.line .lights .trick{grid-template-columns:1fr;gap:14px;width:100%;margin-top:16px}
-.shared .tv.line .lights .tkarrow{flex-direction:row}
-.shared .tv.line .lights .tkarrow i{width:2.5em;transform:rotate(90deg)}
+.shared .tv.line .lights .trick{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;width:100%;margin-top:16px;font-size:12px}
+.shared .tv.line .lights .tkarrow{gap:.3em;font-size:10px;letter-spacing:.15em}
+.shared .tv.line .lights .tkarrow i{width:1.8em}
+.shared .tv.line .lights .tkf{padding:4px}
+.shared .tv.line .lights .tk figcaption b{font-size:12px}
+.shared .tv.line .lights .tk figcaption span{font-size:10px}
+.shared .tv.line .lights .tk.sabo .tkf{outline-offset:2px}
 
 /* ===== 展覧会：幕が上がったあと、ゆっくり寄る ===== */
 .tv.line .fbox.kb > canvas,.tv.line .fbox.kb > .odai{animation:kb 7s cubic-bezier(.2,.6,.3,1) both;transform-origin:50% 45%}
@@ -2447,6 +2451,43 @@ canvas.pad,.viewbox canvas,.viewbox .odai{max-width:100%;height:auto!important;a
 .tv.line:not(.shared .tv) .lights .lrow{margin-top:-4cqh}
 /* 筆あとの2枚は大きく見せる */
 .tv.line:not(.shared .tv) .lights .trick{width:min(100%,128cqh);font-size:1.25em}
+/* 贋作師の答え合わせ：役の色（朱）の線。逃げ切れたら藍、見破られたら朱で結果を書く */
+.phone .pcard.myvote.sabo{border-left-color:var(--fake)}
+.phone .pcard.myvote.sabo .pk{color:var(--fake)}
+.phone .pcard.myvote.sabo.hit .mvj{color:var(--acc)}
+.phone .pcard.myvote .mvn{font-family:NumSerif,var(--serif);font-size:1.25em;font-variant-numeric:tabular-nums;margin-right:.1em}
+/* 贋作師の答え合わせ：贋作師の色（朱）で。逃げ切れたかどうかを大きく */
+.phone .pcard.myvote.sabo{border-left-color:var(--fake)}
+.phone .pcard.myvote.sabo .pk,.phone .pcard.myvote.sabo .mvj{color:var(--fake)}
+.phone .pcard.myvote.sabo.miss .mvj{color:var(--sub)}
+/* 設定：閉じているときも「時間などの設定」と今の値を見せる */
+.settings summary{display:flex;flex-wrap:wrap;align-items:baseline;gap:.2em .8em;list-style:none}
+.settings summary::-webkit-details-marker{display:none}
+.settings summary b{font-weight:700;color:var(--ink);letter-spacing:.1em;border-bottom:1px solid currentColor;padding-bottom:.1em}
+.settings summary .snow{font-size:.85em;color:var(--sub);letter-spacing:.04em}
+.settings[open] summary .snow{display:none}
+.phone > .settings,.phone .page > .settings,.phone details.settings{margin:18px 0 6px;padding:14px 16px;border:1px solid var(--ink);background:var(--paper2)}
+.phone details.settings summary{min-height:28px}
+.phone details.settings .grid{grid-template-columns:minmax(0,auto) minmax(0,1fr);font-size:14px}
+.phone details.settings select{width:100%;min-height:40px;font:inherit;font-size:15px}
+/* 展覧会の始まり：額に布を掛けた絵（線画）。布のひだを縦の細い線で描き、下に小さな札 */
+.fbox .fcover{position:absolute;inset:0;background:#efe9dd;display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
+.fbox .fcover i{position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 11%,rgba(29,28,26,.22) 11% calc(11% + 1px),transparent calc(11% + 1px) 22%)}
+.fbox .fcover::before{content:"";position:absolute;left:0;right:0;top:0;height:7%;border-bottom:1px solid rgba(29,28,26,.35);background:#e6dfd1}
+.fbox .fcover span{position:relative;margin-bottom:7%;font-size:.72em;letter-spacing:.3em;padding:.35em .9em .35em 1.2em;border:1px solid rgba(29,28,26,.4);background:#f6f3ec;color:var(--sub)}
+/* 筆あと：長い名前でも枠の中で折り返す。矢印の先は線の内側に描く */
+.lights .tk{min-width:0}
+.lights .tk figcaption b,.lights .tk figcaption span{overflow-wrap:anywhere}
+.lights .tkarrow i::after{right:1px}
+.lights .tkarrow{min-width:0}
+/* 制作メモ：長い名前と「終了間際」などが続いても、行の中で折り返す */
+.loglist li{grid-template-columns:auto minmax(0,1fr)!important}
+.loglist li > span:last-child{min-width:0;overflow-wrap:anywhere}
+/* 布の線画（Gemini で作った絵）を額の内側いっぱいに重ねる */
+.fbox .fcover.cloth{background:#efe9dd}
+.fbox .fcover.cloth img{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;display:block}
+.fbox .fcover.cloth::before{display:none}
+.fbox .fcover.cloth span{margin-bottom:12%}
 /*POLISH_END*/
 </style>
 </head>
@@ -2532,8 +2573,11 @@ function cpuJudge(room){
 // 指名の CPU：意図が前の絵から変わった番の人を6割で疑う。わからなければ、自分以外のだれか
 function cpuVote(room, me){
   const s=room.state, order=asArr(s.order), it=room.cpuIntent||{}, odai=(room.secret||{}).odai||s.odai;
+  // 贋作師の CPU：自分の次に描いた人（すり替えを受け継いで、疑われやすい人）に票を向けることが多い
+  if((room.secret||{}).saboteur===me){ const i=order.indexOf(me), nx=order[i+1]; const inn=plist(room).filter(p=>p.id!==me && p.id!==s.judge).map(p=>p.id);
+    return (nx && Math.random()<.6) ? nx : pick(inn); }
   const cand=order.filter((id,i)=>id!==me && it[i] && (i===0 ? (odai && it[i]!==odai) : (it[i-1] && it[i]!==it[i-1])));
-  const others=plist(room).filter(p=>p.id!==me).map(p=>p.id);
+  const others=plist(room).filter(p=>p.id!==me && p.id!==s.judge).map(p=>p.id);   // 鑑定士は候補にしない
   return (cand.length && Math.random()<.6) ? pick(cand) : pick(others);
 }
 /*CPUART_END*/
@@ -3215,14 +3259,15 @@ class TVView {
     const e=this.ctx.engine, st=settingsOf(this.room);
     const sel = (key, vals, fmt) => h('select',{onchange:ev=>{ const cur=settingsOf(this.room); cur[key]=Number(ev.target.value); e.saveSettings(cur); }}, vals.map(v=>h('option',{value:v, selected:st[key]===v},fmt(v))));
     const lv = name => h('label',{style:'margin-right:1em'}, h('input',{type:'checkbox', checked:st.levels[name], onchange:ev=>{ const cur=settingsOf(this.room); cur.levels={...cur.levels,[name]:ev.target.checked}; if(!Object.values(cur.levels).some(Boolean)){ ev.target.checked=true; return; } e.saveSettings(cur); }}), ' ', name);
-    return h('details',{class:'settings'}, h('summary',{},'設定を変える'),
+    // 見つけやすいように、閉じているときも今の主な設定を見せる
+    return h('details',{class:'settings'}, h('summary',{}, h('b',{},'時間などの設定'), h('span',{class:'snow'}, `描く${st.drawSecs}秒・鑑定${st.judgeSecs}秒・話し合い${st.discussSecs/60}分`)),
       h('div',{class:'grid'},
         h('span',{},'前の絵を見る時間'), sel('viewSecs',[3,4,5,6,8],v=>v+'秒'),
         h('span',{},'描く時間'), sel('drawSecs',[15,20,25,30,40],v=>v+'秒'),
         h('span',{},'鑑定の時間'), sel('judgeSecs',[15,20,25,30,40],v=>v+'秒'),
         h('span',{},'話し合いの時間'), sel('discussSecs',[60,90,120,180,240],v=>v/60+'分'),
         h('span',{},'指名の時間'), sel('voteSecs',[20,30,45,60],v=>v+'秒'),
-        h('span',{},'ネタ枠'), sel('jokeRate',[0,0.33,0.5],v=>v===0?'入れない':v<0.4?'ときどき（約3回に1回）':'多め（2回に1回）'),
+        h('span',{},'ネタ枠'), sel('jokeRate',[0,0.33,0.5],v=>v===0?'入れない':v<0.4?'ときどき':'多め'),
         h('span',{},'お題の難しさ'), h('div',{}, lv('易'), lv('普通'), lv('難'))));
   }
   u_lobby(){
@@ -3604,7 +3649,7 @@ Object.assign(TVView.prototype, {
       this.sceneEl.classList.toggle('zoomed', typeof fi==='number');
       if(fi==='intro'){
         this.ansBox(false); this.introBig.style.visibility='hidden'; this.introHit=false;
-        this.fbox.append(h('div',{class:'fhint'},'では、最初の1枚から'));
+        // 答え合わせの前は、額を空のままにしておく（見出しの「お題から順に、答え合わせ」で足りるので、絵も文字も足さない）
         if(t<1200) this.sfx('intro_s'); this.hb=0;
       } else if(fi==='end'){
         const ok = s.judgeChoice && s.judgeChoice===s.odai;
@@ -3729,9 +3774,9 @@ Object.assign(TVView.prototype, {
       const mine=h('canvas',{}), mst=strokesOf(dr[pos]);
       const pane=(el,cap,sub,cls)=>h('figure',{class:'tk '+(cls||'')}, h('div',{class:'tkf'}, el), h('figcaption',{}, h('b',{},cap), h('span',{},sub)));
       const trick=h('div',{class:'trick'},
-        pane(prev, pos>0?`${pname(room,order[pos-1])}さんの絵`:'お題', pos>0?`第${pos}作`:'最初の言葉'),
+        pane(prev, pos>0?`${pname(room,order[pos-1])}さん`:'お題', pos>0?`第${pos}作`:'最初の言葉'),
         h('div',{class:'tkarrow'}, h('span',{},'寄せた'), h('i')),
-        pane(mine, `${pname(room,sab)}さんの絵`, `「${r.shirei}」へ`, 'sabo'));
+        pane(mine, `${pname(room,sab)}さん`, `第${pos+1}作・「${r.shirei}」へ`, 'sabo'));
       kick.textContent='贋作師の筆あと'; head.replaceChildren(...phr('ここで、','すり替えました'));
       row.replaceWith(trick); box.classList.add('tricking');
       requestAnimationFrame(()=>{ if(pos>0) drawStrokes(prev, strokesOf(dr[pos-1])); drawStrokes(mine, mst, q?0:1, '#b5361f');
@@ -3831,7 +3876,7 @@ function phraseSplit(s){
   for(let i=0;i<s.length;i++){
     const a=s[i], b=s[i+1]; cur+=a;
     if(b===undefined) break;
-    const brk = ('、。！？・'.includes(a) && !'、。」）』'.includes(b)) || ('」）』'.includes(a) && !isHira(b) && !'、。」）』'.includes(b))
+    const brk = (a==='　' || a===' ') || ('、。！？・'.includes(a) && !'、。」）』'.includes(b))   /* 空白のあとでも折り返せるように */ || ('」）』'.includes(a) && !isHira(b) && !'、。」）』'.includes(b))
       || ('「（『'.includes(b) && !'「（『'.includes(a))
       || (PART.includes(a) && isHira(a) && isKanjiKata(b) && !(a==='て'&&b==='い'));
     if(brk){ out.push(cur); cur=''; }
@@ -4054,7 +4099,7 @@ class PhoneView {
   }
   b_lobby(){
     if(this.ctx.engine){ // スマホだけのときのホスト
-      this.page(this.sharedView(), (this.cpuSlot=h('div',{class:'cpuslot'})), guideBtn('onphone', this.tvMode()?'tv':'phone'), fsRow());
+      this.page(this.sharedView(), (this.cpuSlot=h('div',{class:'cpuslot'})), this.ctx.engine ? TVView.prototype.settingsBox.call(this) : null, guideBtn('onphone', this.tvMode()?'tv':'phone'), fsRow());   /* スマホだけで遊ぶときは、ホストのスマホで設定する */
       return;
     }
     this.list=h('ul',{class:'plist'}); const card=this.pcard('受付が済みました','', L('全員がそろうまで待ってください。'+(this.tvMode()?'|進行はテレビに出ます。':'')));
@@ -4162,18 +4207,20 @@ class PhoneView {
   // 指名の欄。話し合いの間から使える（全員がそろえば時間を待たずに結果へ）
   voteBlock(s, early){
     const voted=(this.room.votes||{})[this.me];
-    if(voted) return h('div',{class:'votebox done'}, h('div',{class:'kicker'},'あなたの指名'), h('div',{class:'vname'}, `${pname(this.room,voted)}さん`), h('p',{class:'muted'}, early?'全員がそろうと、時間を待たずに結果に進みます。':'全員の指名を待っています。'));
+    const sabo=((this.room.priv||{})[this.me]||{}).role==='saboteur';
+    if(voted) return h('div',{class:'votebox done'}, h('div',{class:'kicker'}, sabo?'疑いを向けた相手':'あなたの指名'), h('div',{class:'vname'}, `${pname(this.room,voted)}さん`), h('p',{class:'muted'}, early?'全員がそろうと、時間を待たずに結果に進みます。':'全員の指名を待っています。'));
     return h('div',{class:'votebox'},
       h('div',{class:'kicker'}, early?'決まったら、いつでも指名できます':'指名'),
-      h('p',{class:'muted',style:'margin:.3em 0 .2em'}, early?L('全員が指名すると、時間を待たずに結果に進みます。|指名はあとから変えられません。'):'贋作師だと思う人を選んでください。'),
-      this.chooser(plist(this.room).filter(p=>p.id!==this.me).map(p=>({key:p.id,label:p.name})), n=>`${n}さんを指名する`, it=>this.ctx.db.update('votes',{[this.me]:it.key})));
+      h('p',{class:'muted',style:'margin:.3em 0 .2em'}, ...L(sabo?'あなたは贋作師です。|疑いを向けたい人を選んでください。':'贋作師だと思う人を選んでください。'), ...(early?[h('br'),...L('全員が指名すると、時間を待たずに結果に進みます。|指名はあとから変えられません。')]:[])),
+      this.chooser(plist(this.room).filter(p=>p.id!==this.me && p.id!==this.room.state.judge).map(p=>({key:p.id,label:p.name}))   /* 鑑定士は絵を描かないので、贋作師ではありえない */, n=>`${n}さんを指名する`, it=>this.ctx.db.update('votes',{[this.me]:it.key})));
   }
   b_vote(s){
     const voted=(this.room.votes||{})[this.me];
-    if(voted) return this.page(this.pcard('あなたの指名', `${pname(this.room,voted)}さん`, '全員の指名を待っています。'), h('div',{class:'grow'}));
+    const sabo=((this.room.priv||{})[this.me]||{}).role==='saboteur';
+    if(voted) return this.page(this.pcard(sabo?'疑いを向けた相手':'あなたの指名', `${pname(this.room,voted)}さん`, '全員の指名を待っています。'), h('div',{class:'grow'}));
     const cd=h('span',{class:'cd'}); clock(cd, s.endsAt, this.ctx.now);
-    this.page(h('h2',{},'贋作師はだれ？'), h('p',{},'贋作師だと思う人を選んでください。', h('span',{style:'white-space:nowrap'},'残り ', cd, ' 秒')),
-      this.chooser(plist(this.room).filter(p=>p.id!==this.me).map(p=>({key:p.id,label:p.name})), n=>`${n}さんを指名する`, it=>this.ctx.db.update('votes',{[this.me]:it.key})), h('div',{class:'grow'}));
+    this.page(h('h2',{}, sabo?'だれに疑いを向ける？':'贋作師はだれ？'), h('p',{}, sabo?'あなたは贋作師です。ほかの人に票を集めると、逃げ切れます。':'贋作師だと思う人を選んでください。', h('span',{style:'white-space:nowrap'},'残り ', cd, ' 秒')),
+      this.chooser(plist(this.room).filter(p=>p.id!==this.me && p.id!==this.room.state.judge).map(p=>({key:p.id,label:p.name}))   /* 鑑定士は絵を描かないので、贋作師ではありえない */, n=>`${n}さんを指名する`, it=>this.ctx.db.update('votes',{[this.me]:it.key})), h('div',{class:'grow'}));
   }
   b_verdict(s){
     const r=s.result||{}, pr=(this.room.priv||{})[this.me]||{};
@@ -4186,10 +4233,15 @@ class PhoneView {
     res.append(h('div',{class:'awgo'}, h('button',{class:'btn wide',onclick:ev=>{ const b=ev.target, cur=this.room.state||{}; b.disabled=true; b.textContent='表彰式を始めています…'; this.ctx.db.set('req',{a:'awards', round:cur.round||0, by:this.me, t:this.ctx.now()}); this.retry(b, cur, '表彰式へ進む'); }},'表彰式へ進む'),
       h('p',{class:'muted'},'ここまでの記録で4つの賞を贈ります。表彰のあとも、続けて遊べます。')));
     const el=this.ctx.now()-s.verdictAt, left=Math.max(0, verdictMs(this.room)-el), atReveal=Math.max(0, verdictPlan(this.room).revealAt-el);
-    const my=(this.room.votes||{})[this.me], hit=my && my===r.saboteur;
-    const mv=h('div',{class:'pcard myvote hidden '+(my?(hit?'hit':'miss'):'none')}, h('div',{class:'pk'},'あなたの指名'),
-      my ? h('div',{class:'mvrow'}, h('span',{class:'mvwho'}, nmSpan(pname(this.room,my)), h('small',{},'さん')), h('b',{class:'mvj'}, hit?'当たり':'はずれ')) : h('div',{class:'mvrow'}, h('span',{class:'mvwho'},'指名しませんでした')),
-      h('div',{class:'pnote'}, hit ? '贋作師を見抜きました。' : `贋作師は${pname(this.room,r.saboteur)}さんでした。`));
+    const my=(this.room.votes||{})[this.me], iamSab=pr.role==='saboteur', hit = iamSab ? !r.caught : (my && my===r.saboteur);
+    const toMe=((r.counts||{})[this.me])||0;
+    const mv = iamSab
+      ? h('div',{class:'pcard myvote sabo hidden '+(hit?'hit':'miss')}, h('div',{class:'pk'},'贋作師のあなたへの指名'),
+          h('div',{class:'mvrow'}, h('span',{class:'mvwho'}, h('b',{class:'mvn'}, String(toMe)), h('small',{},'票')), h('b',{class:'mvj'}, hit?'逃げ切り':'見破られた')),
+          h('div',{class:'pnote'}, my ? `あなたは${pname(this.room,my)}さんに疑いを向けました。` : '指名はしませんでした。'))
+      : h('div',{class:'pcard myvote hidden '+(my?(hit?'hit':'miss'):'none')}, h('div',{class:'pk'},'あなたの指名'),
+          my ? h('div',{class:'mvrow'}, h('span',{class:'mvwho'}, nmSpan(pname(this.room,my)), h('small',{},'さん')), h('b',{class:'mvj'}, hit?'当たり':'はずれ')) : h('div',{class:'mvrow'}, h('span',{class:'mvwho'},'指名しませんでした')),
+          h('div',{class:'pnote'}, hit ? '贋作師を見抜きました。' : `贋作師は${pname(this.room,r.saboteur)}さんでした。`));
     // 贋作師が明かされた瞬間に、自分の答え合わせを出して震わせる（結果の一覧が出たら、その先頭に残す）
     const mv2=mv.cloneNode(true); mv.classList.remove('hidden'); res.prepend(mv); fitNames(mv);
     const wait = this.tvMode() ? this.pcard('いまは','鑑定結果',L('テレビを見てください。|結果が出たら、ここにも表示します。')) : null;
@@ -4429,14 +4481,17 @@ function fitNames(root, uniform){
   if(uniform && root._fitPx) root.querySelectorAll('.nmfit').forEach(el=>{ el.style.fontSize=root._fitPx; });
   const run=()=>{
     const items=[];
-    root.querySelectorAll('.nmfit').forEach(el=>{ const box=el.parentElement; if(!box||!el.offsetWidth) return;
+    /* 毎回いったん元の大きさに戻してから測る（幅が広がったら大きく戻せるように。小さく測り違えても縮みっぱなしにならない） */
+    const all=[...root.querySelectorAll('.nmfit')]; all.forEach(el=>{ el.style.fontSize=''; });
+    all.forEach(el=>{ const box=el.parentElement; if(!box||!el.offsetWidth) return;
       const cs=getComputedStyle(el), bcs=getComputedStyle(box);
-      const sib = (cs.display==='block'||el.matches('.nm,.cnm')) ? 0 : [...box.children].filter(c=>{ if(c===el) return false; const k=getComputedStyle(c); return k.display.startsWith('inline') && k.position!=='absolute'; }).reduce((t,c)=>{ const k=getComputedStyle(c); return t+c.offsetWidth+parseFloat(k.marginLeft||0)+parseFloat(k.marginRight||0); },0);   /* 「さん」や番号など、横に並ぶ部分を引く */
+      const row = bcs.display.includes('flex') && !bcs.flexDirection.startsWith('column');   /* 横並びの箱の中では、ほかの部品（「さん」など）の幅も引く */
+      const sib = el.matches('.nm,.cnm') || (cs.display==='block' && !row) ? 0 : [...box.children].filter(c=>{ if(c===el) return false; const k=getComputedStyle(c); return (row || k.display.startsWith('inline')) && k.position!=='absolute'; }).reduce((t,c)=>{ const k=getComputedStyle(c); return t+c.offsetWidth+parseFloat(k.marginLeft||0)+parseFloat(k.marginRight||0); },0);   /* 「さん」や番号など、横に並ぶ部分を引く */
       const own = el.matches('.nm,.cnm');   /* 札の中で決まった幅を持つ名前（受付・順番の札） */
       const max = own ? el.clientWidth : box.clientWidth-parseFloat(bcs.paddingLeft||0)-parseFloat(bcs.paddingRight||0)-sib;   /* 箱として置いた名前は、自分の幅に収める */
       const w=Math.max(el.scrollWidth, el.getBoundingClientRect().width);   /* 行内の要素は scrollWidth が 0 になるので実寸も見る */
-      if(max>0) items.push({el, fs:parseFloat(cs.fontSize), r: w>max ? max/w*.94 : 1}); });
-    if(!items.length) return;
+      if(max>24) items.push({el, fs:parseFloat(cs.fontSize), r: w>max ? max/w*.94 : 1}); });   /* 幅がまだ決まっていない（24px 以下）ときは測らない */
+    if(!items.length){ if(root._fitPx) all.forEach(el=>{ el.style.fontSize=root._fitPx; }); return; }
     if(uniform){ const r=Math.min(...items.map(x=>x.r)); if(r<1) items.forEach(x=>x.el.style.fontSize=Math.max(9, x.fs*r).toFixed(2)+'px'); root._fitPx=items[0].el.style.fontSize||null; }
     else items.forEach(x=>{ if(x.r<1) x.el.style.fontSize=Math.max(9, x.fs*x.r).toFixed(2)+'px'; });   /* 9px より小さくはしない（測り違いで縮み続けないように） */
   };
