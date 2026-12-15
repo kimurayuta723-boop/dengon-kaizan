@@ -3568,6 +3568,7 @@ function typeIn(el, live, opt={}){
   const chars=[];
   el.style.visibility='hidden';
   requestAnimationFrame(()=>{
+    const orig=[...el.childNodes].map(n=>n.cloneNode(true));   // 出し終えたら元の文字に戻す（1字ずつの要素のままだと字詰めが変わることがあるため）
     const w=document.createTreeWalker(el, NodeFilter.SHOW_TEXT), nodes=[];
     while(w.nextNode()) nodes.push(w.currentNode);
     // 1字ずつに分けると、どこでも折り返せるようになってしまう。折り返しの処理を通っていない文字は、文節ごとに nobr にまとめ直す
@@ -3582,6 +3583,7 @@ function typeIn(el, live, opt={}){
     chars.forEach((sp,i)=>{ t+=(pause[i]||0); const at=t;
       setTimeout(()=>{ if(!sp.isConnected) return; sp.classList.add('on'); if(onAt[i]) onAt[i](); if(snd && /\S/.test(sp.textContent) && i%4===0) snd(); }, at);
       t+=1000/cps; });
+    setTimeout(()=>{ if(el.isConnected) el.replaceChildren(...orig); }, t+300);
   });
   return (opt.delay||0) + Object.values(pause).reduce((a,b)=>a+b,0) + [...el.textContent].length*1000/(opt.cps||18);
 }
@@ -4074,7 +4076,7 @@ function roundRec(room, r){
   plist(room).forEach(p=>R(p.id).rounds++);
   if(s.judge){ R(s.judge).jN++; if(r.judgeChoice && r.judgeChoice===r.odai) R(s.judge).jOK++; }
   asArr(s.order).forEach((id,i)=>{ R(id).ink += Math.round(inkLen(d[i])); });
-  for(const [v,t] of Object.entries(votes)) if(t===r.saboteur) R(v).eye++;
+  for(const [v,t] of Object.entries(votes)) if(t===r.saboteur && v!==r.saboteur) R(v).eye++;   /* 贋作師が自分を指した票は、目利きに数えない */
   if(r.saboteur){ const x=R(r.saboteur); x.sabN++; if(!r.caught) x.esc++; if(r.outcome==='saboteur') x.perf++; }
   return o;
 }
