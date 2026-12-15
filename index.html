@@ -2268,7 +2268,7 @@ canvas.pad,.viewbox canvas,.viewbox .odai{max-width:100%;height:auto!important;a
 /* スマホだけのとき：照明の場面を狭い画面に収める */
 .shared .tv.line .lights{overflow:hidden}
 .shared .tv.line .lights .lhd b{font-size:1.6em;overflow-wrap:anywhere}
-.tv.line .lights .lhd b .ph{display:inline-block;max-width:100%}
+.tv.line .lights .lhd b .lph{display:inline-block;max-width:100%}
 .shared .tv.line .lights .lrow{grid-template-columns:repeat(auto-fill,minmax(80px,1fr))}
 .shared .tv.line .lp .lsab{letter-spacing:.2em;font-size:.95em;padding:.35em .45em .35em .65em}
 /* 遊び方の「たとえば」：伝言の流れを縦の線でつなぐ。贋作師の番だけ朱の線 */
@@ -2494,6 +2494,13 @@ canvas.pad,.viewbox canvas,.viewbox .odai{max-width:100%;height:auto!important;a
 /* 文字送り：まだの文字は場所だけ取って見せない */
 t-w{display:inline;visibility:hidden}
 t-w.on{visibility:visible}
+
+/* 開票の名札：票数の行は最初から場所を取っておく（数字が出たときに名札が伸びて、全体がずれないように） */
+.lp .tn{height:auto;visibility:hidden}
+.lights.nums .lp .tn{visibility:visible}
+/* スマホ：名札は行ごとの枚数をそろえ（4人なら2枚×2行）、余りの行は中央に寄せる */
+.shared .tv.line .lights .lrow{display:flex;flex-wrap:wrap;justify-content:center}
+.shared .tv.line .lights .lrow>.lp{flex:none;width:calc((100% - (var(--c) - 1) * 14px) / var(--c))}
 /*POLISH_END*/
 </style>
 </head>
@@ -3799,7 +3806,7 @@ Object.assign(TVView.prototype, {
     const res=h('div',{class:'cres '+r.outcome}, h('b',{}, OUTCOME_LABEL[r.outcome]), h('span',{}, outcomeText(r)), h('span',{class:'cwin'}, h('i',{},'勝った人'), winners));
     const stamp=h('div',{class:'cstamp '+r.outcome}, {saboteur:'贋作',citizens:'摘発',draw:'保留'}[r.outcome]);
     const L=this.lightsOverlay(r);
-    const tv=this.scene({room:'cert', zoom:true, title:'鑑定結果', sub:`第${s.round}回展`, footNote:'次は表彰式へ進むか、だれかのスマホで「次の回を始める」を押してください', spots:[
+    const tv=this.scene({room:'cert', zoom:true, title:'鑑定結果', footNote:'次は表彰式へ進むか、だれかのスマホで「次の回を始める」を押してください', spots:[
       [SPOT.cert.sheet,'sheet', h('div',{class:'shead'},'鑑 定 書'), ...rows, res, stamp],
     ], overlay:[L.box]});
     const end={saboteur:'sinister', citizens:'win', draw:'even'}[r.outcome];
@@ -3831,9 +3838,9 @@ Object.assign(TVView.prototype, {
     ids.forEach(id=>{ tl[id]=h('div',{class:'tally'}); tn[id]=h('span',{class:'tn'}, h('b',{}, c[id]||0), '票');
       plates[id]=h('div',{class:'lp on'}, lamp(), h('i',{class:'cone'}), h('div',{class:'plt'}, h('b',{},nmSpan(pname(room,id))), tl[id], tn[id])); });
     const stroke=id=>{ const box=tl[id]; let g=box.lastElementChild; if(!g || g.querySelectorAll('path.on').length===5){ g=glyph(); box.append(g); } g.querySelector('path:not(.on)').classList.add('on'); };
-    const phr=(...xs)=>xs.map(x=>h('span',{class:'ph'},x)); const head=h('b',{},...phr('指名を','数えます'));
+    const phr=(...xs)=>xs.map(x=>h('span',{class:'lph'},x));   /* 「ph」はスマホの見出しの名前と重なり、余白の指定がかかって字が詰まるので別の名前にする */ const head=h('b',{},...phr('指名を','数えます'));
     const kick=h('span',{},`第${s.round}回展　開票`);
-    const row=h('div',{class:'lrow',style:`--n:${ids.length}`}, ...ids.map(id=>plates[id]));
+    const nr=Math.ceil(ids.length/3), row=h('div',{class:'lrow',style:`--n:${ids.length};--c:${Math.ceil(ids.length/nr)}`},   /* スマホでは1行3枚まで。4人なら2枚ずつのように、行の枚数をそろえる */ ...ids.map(id=>plates[id]));
     const box=h('div',{class:'lights counting'}, h('div',{class:'lhd'}, kick, head), row);
     fitNames(box, true);
     const P=verdictPlan(room), T=P.T, seq=tallySeq(room), steps=[];
