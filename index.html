@@ -2490,6 +2490,10 @@ canvas.pad,.viewbox canvas,.viewbox .odai{max-width:100%;height:auto!important;a
 .fbox .fcover.cloth img{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;display:block}
 .fbox .fcover.cloth::before{display:none}
 .fbox .fcover.cloth span{margin-bottom:12%}
+
+/* 文字送り：まだの文字は場所だけ取って見せない */
+t-w{display:inline;visibility:hidden}
+t-w.on{visibility:visible}
 /*POLISH_END*/
 </style>
 </head>
@@ -3555,6 +3559,32 @@ const SPOT = {
   cert:    { sheet:[33.2,30.4,32.6,42.0] },
 };
 const pct = r => `left:${r[0]}%;top:${r[1]}%;width:${r[2]}%;height:${r[3]}%`;
+/* 文字送り：文字は最初から全部置いておき、見えなくしてから1字ずつ見せる（場所は先に決まるので、改行や配置は動かない）。
+   折り返しの処理（wrap.js）が済んだ後に1字ずつに分ける。live=false（読み込み直し・途中から）のときは全部すぐ出す。
+   opt.pause = {文字の位置: 待つミリ秒}、opt.onAt = {文字の位置: 関数}。戻り値は終わるまでの見込みミリ秒 */
+function typeIn(el, live, opt={}){
+  if(!el || !live) return 0;
+  const cps=opt.cps||18, pause=opt.pause||{}, onAt=opt.onAt||{}, snd=opt.sfx;
+  const chars=[];
+  el.style.visibility='hidden';
+  requestAnimationFrame(()=>{
+    const w=document.createTreeWalker(el, NodeFilter.SHOW_TEXT), nodes=[];
+    while(w.nextNode()) nodes.push(w.currentNode);
+    // 1字ずつに分けると、どこでも折り返せるようになってしまう。折り返しの処理を通っていない文字は、文節ごとに nobr にまとめ直す
+    nodes.forEach(n=>{ const f=document.createDocumentFragment(), inNobr=n.parentNode.closest && n.parentNode.closest('nobr');
+      const parts = inNobr ? [n.nodeValue] : phraseSplit(n.nodeValue);
+      parts.forEach((t,k)=>{ if(k) f.append(document.createElement('wbr')); const box=inNobr ? f : document.createElement('nobr');
+        for(const c of t){ const sp=document.createElement('t-w'); sp.className='tw';   /* span だと「.cres span」などの指定がかかるので、指定のない独自の要素にする */ sp.textContent=c; box.append(sp); chars.push(sp); }
+        if(!inNobr) f.append(box); });
+      n.parentNode.replaceChild(f,n); });
+    el.style.visibility='';
+    let t=opt.delay||0;
+    chars.forEach((sp,i)=>{ t+=(pause[i]||0); const at=t;
+      setTimeout(()=>{ if(!sp.isConnected) return; sp.classList.add('on'); if(onAt[i]) onAt[i](); if(snd && /\S/.test(sp.textContent) && i%4===0) snd(); }, at);
+      t+=1000/cps; });
+  });
+  return (opt.delay||0) + Object.values(pause).reduce((a,b)=>a+b,0) + [...el.textContent].length*1000/(opt.cps||18);
+}
 const ROOM_NAME = {awards:'表彰の間', atelier:'アトリエ', hall:'受付', lab:'鑑定所', gallery1:'展示室', gallery:'展示室', cert:'鑑定室'};
 
 Object.assign(TVView.prototype, {
@@ -3706,6 +3736,8 @@ Object.assign(TVView.prototype, {
         const ok = s.judgeChoice && s.judgeChoice===s.odai;
         this.sfx(ok?'right_s':'wrong_s');
         this.ansBox(true, ok);
+        { const pl=this.rplan.frames[this.rplan.frames.length-1], live=t-(pl.start+pl.len)<1500;   // 文字送り（途中から開いた画面ではすぐ全部出す）
+          typeIn($('.jend p', this.fwall), live, {delay:700, cps:16, sfx:()=>this.sfx('pendown')}); }
         this.fbox.append(h('div',{class:'fhint'},'このあと、話し合います'));
       } else {
         if(!this.fwall.firstChild) this.ansBox(false);
@@ -3778,7 +3810,7 @@ Object.assign(TVView.prototype, {
       [LM,()=>{ L.box.remove(); tv.classList.remove('lighting'); this.sceneEl && this.sceneEl.classList.add('zoomed'); }],
       [LM+1200,q=>{ rows[0].classList.add('show'); if(q) this.sfx('pageflip'); }],
       [LM+3000,q=>{ rows[1].classList.add('show'); if(q) this.sfx('pageflip'); }],[LM+4900,q=>{ rows[2].classList.add('show'); if(q) this.sfx('pageflip'); }],
-      [LM+7000,q=>{ res.classList.add('show'); }],[LM+8600,q=>{ stamp.classList.add('show'); if(q){ this.sfx('sticker'); setTimeout(()=>this.sfx(end),400); } }]];
+      [LM+7000,q=>{ res.classList.add('show'); typeIn(res.children[1], q, {delay:500, cps:24, sfx:()=>this.sfx('pendown')}); }],   /* 講評の一文だけ文字送り */[LM+8600,q=>{ stamp.classList.add('show'); if(q){ this.sfx('sticker'); setTimeout(()=>this.sfx(end),400); } }]];
     const t0=s.verdictAt, el=this.ctx.now()-t0;
     if(el<LM){ tv.classList.add('lighting'); if(this.ctx.sound!==false) bgmDuck((LM-el)/1000); } else L.box.remove();
     for(const [at,fn] of steps){ if(el>=at+300) fn(false); else setTimeout(()=>{ if(stamp.isConnected) fn(true); }, Math.max(0,at-el)); }
@@ -3816,8 +3848,9 @@ Object.assign(TVView.prototype, {
     inn.forEach((id,i)=>{ const last=i===inn.length-1;
       if(last) steps.push([off+L.at[i]-1700, q=>{ if(q && this.ctx.sound!==false) bgmHush(2.2); }]);
       steps.push([off+L.at[i], q=>{ plates[id].classList.remove('on'); if(q) this.sfx('switch'); }]); });
-    steps.push([off+L.label, q=>{ if(plates[sab]){ plates[sab].classList.add('sab'); plates[sab].append(h('em',{class:'lsab'},'贋作師')); }
-      head.replaceChildren(...phr('贋作師は、',`${pname(room,sab)}さん`,'でした')); if(q) this.sfx('unmask'); }]);
+    steps.push([off+L.label, q=>{ const mark=()=>{ if(plates[sab] && !plates[sab].classList.contains('sab')){ plates[sab].classList.add('sab'); plates[sab].append(h('em',{class:'lsab'},'贋作師')); } if(q) this.sfx('unmask'); };
+      head.replaceChildren(...phr('贋作師は、',`${pname(room,sab)}さん`,'でした'));
+      if(q) typeIn(head, true, {cps:14, pause:{5:900}, onAt:{5:mark}}); else mark(); }]);   // 文字送り：「贋作師は、」で止めて、名前から先を出す
     // 種明かし：前の人の絵と、贋作師の絵を並べ、贋作師の線を朱でなぞり直す
     steps.push([P.trickAt, q=>{
       const order=ids, pos=order.indexOf(sab), dr=asArr(room.drawings);
@@ -4336,7 +4369,7 @@ class PhoneView {
     if(s.phase==='roles' && !(s.confirmed||{})[this.me]){ this.lastAuto=k; setTimeout(()=>this.ctx.db.update('state/confirmed',{[this.me]:true}), 1500+rnd(3500)); }
     else if(s.phase==='relay' && s.sub==='draw' && s.order[s.step]===this.me && this.autoDraw){ this.lastAuto=k; setTimeout(()=>this.autoDraw&&this.autoDraw(), 200); }
     else if(s.phase==='judge' && pr.role==='judge' && !this.room.judgeAnswer){ this.lastAuto=k; setTimeout(()=>{ const r=this.room; if(r.state.phase==='judge' && !r.judgeAnswer) this.ctx.db.set('judgeAnswer',{choice:cpuJudge(r), by:this.me}); }, within(.4,.8)); }
-    else if(s.phase==='vote' && !(this.room.votes||{})[this.me]){ this.lastAuto=k; const others=plist(this.room).filter(p=>p.id!==this.me); setTimeout(()=>{ const r=this.room; if(r.state.phase==='vote' && !(r.votes||{})[this.me]) this.ctx.db.update('votes',{[this.me]:cpuVote(r, this.me)}); }, within(.25,.7)); }
+    else if(s.phase==='vote' && !(this.room.votes||{})[this.me]){ this.lastAuto=k; const others=plist(this.room).filter(p=>p.id!==this.me); setTimeout(()=>{ const r=this.room; if(r.state.phase==='vote' && !(r.votes||{})[this.me]) this.ctx.db.update('votes',{[this.me]:cpuVote(r, this.me)}); }, (()=>{ const v=this.room.votes||{}, humans=plist(this.room).filter(p=>!p.cpu); const done=humans.every(p=>v[p.id]); return done ? 800+rnd(1400) : 2500+rnd(3500); })()); }   /* 指名は時間の割合ではなく秒で：人が先に済ませていれば1〜2秒、まだなら2.5〜6秒で投票する（人を待たせない） */
   }
 }
 
